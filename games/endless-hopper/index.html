@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Endless Hopper - The Naked Cat</title>
+<meta name="description" content="Endless Hopper: a low-poly lane-crossing game. Hop over roads, rivers, rails, thin ice and sinking stones, or race the CPU to row 300.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap">
+<style>
+  /* Layout: on a desktop, a one-screen arcade cabinet (title bar, 4:3 game
+     screen, control legend). On a phone or narrow window, the game fills the
+     whole screen like an app; you play by tapping zones of the screen.
+     Deliberately single-theme (night arcade), matching the game's own HUD. */
+  :root {
+    color-scheme: dark;
+    --night: #14121f;
+    --cabinet: #1e1b2d;
+    --bezel: #2c2842;
+        --void: #07060c;
+    --ink: #ebe8f6;
+    --muted: #a39ec0;
+    --hud: #ffd447;
+    --hud-shadow: #5c4500;
+    --grass: #63c94c;
+    --shadow: rgba(0, 0, 0, 0.5);
+    --font-display: "Silkscreen", "Courier New", monospace;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  html {
+    height: 100%;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  body { height: 100%; margin: 0; touch-action: manipulation; }
+  [hidden] { display: none !important; }
+  body {
+    box-sizing: border-box;
+    background: var(--night);
+    color: var(--ink);
+    font-family: var(--font-body);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-block: 12px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    overscroll-behavior: none;
+  }
+  header, footer { width: 100%; max-width: 1100px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(22px, 3.4vw, 32px);
+    letter-spacing: 0.04em;
+    color: var(--hud);
+    text-shadow: 3px 3px 0 var(--hud-shadow);
+    text-wrap: balance;
+  }
+  .spec { margin: 0; font-size: 14px; color: var(--muted); }
+  .home { color: var(--muted); font-size: 14px; text-decoration: none; }
+  .home:hover, .home:focus-visible { color: var(--ink); text-decoration: underline; }
+  .title { display: flex; flex-direction: column; gap: 2px; }
+  .stage {
+    flex: 1;
+    min-height: 220px;
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+  .screen {
+    position: relative;
+    box-sizing: border-box;
+    width: min(100cqw, 100cqh * 4 / 3);
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+    background: var(--void);
+    border: 6px solid var(--bezel);
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px var(--cabinet), 0 18px 40px var(--shadow);
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    outline: none;
+  }
+  canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--hud); }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    padding: 16px;
+    text-align: center;
+    background: var(--night);
+  }
+  .load-label {
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar {
+    box-sizing: border-box;
+    width: min(280px, 60vw);
+    height: 16px;
+    padding: 2px;
+    border: 2px solid var(--ink);
+  }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--grass); }
+  .err { max-width: 46ch; margin: 0; font-size: 14px; line-height: 1.5; }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 22px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  footer span { display: inline-flex; align-items: center; gap: 6px; }
+  kbd {
+    font-family: var(--font-display);
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--bezel);
+    border-radius: 4px;
+    padding: 2px 6px;
+    box-shadow: 0 2px 0 var(--void);
+  }
+
+  @media (pointer: coarse), (max-width: 640px) {
+    header, footer { display: none; }
+    body {
+      display: block;
+      padding: 0;
+    }
+    .stage { display: block; height: 100%; min-height: 0; container-type: normal; }
+    .screen {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <a class="home" href="../../">&larr; The Naked Cat</a>
+    <h1>ENDLESS HOPPER</h1>
+  </div>
+  <p class="spec">Free run, or challenge the CPU: first to row 300 wins. Roads, rivers, rails, thin ice and sinking stones.</p>
+</header>
+
+<main class="stage">
+  <div class="screen">
+    <canvas id="canvas" width="960" height="720" tabindex="0" aria-label="Endless Hopper game screen"></canvas>
+    <div class="overlay" id="overlay">
+      <div class="load-label" id="load-label">LOADING</div>
+      <div class="bar" id="bar"><i id="bar-fill"></i></div>
+      <p class="err" id="err" hidden></p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>Click a menu button (or <kbd>↑</kbd><kbd>↓</kbd> then <kbd>ENTER</kbd>)</span>
+  <span>Click around your hopper: right of it hops right, left hops left, above hops forward, below hops back</span>
+  <span>Or <kbd>↑</kbd><kbd>←</kbd><kbd>→</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+  <span>Challenge: beat the CPU to row 300</span>
+  <span>On a phone the game fills the screen: tap around your hopper the same way</span>
+</footer>
+
+<script src="index.js"></script>
+<script>
+(() => {
+  const GZ_BYTES = 10082564;  // index.wasm.gz
+  const canvas = document.getElementById('canvas');
+  const overlay = document.getElementById('overlay');
+  const label = document.getElementById('load-label');
+  const fill = document.getElementById('bar-fill');
+  const bar = document.getElementById('bar');
+  const errBox = document.getElementById('err');
+  const mb = (n) => (n / 1048576).toFixed(1);
+  let started = false;
+
+  function fail(msg) {
+    label.textContent = "COULDN'T START";
+    bar.hidden = true;
+    errBox.textContent = msg;
+    errBox.hidden = false;
+  }
+
+  // The engine (index.wasm, ~40 MB) is stored gzipped as index.wasm.gz
+  // (~10 MB). When Godot asks for index.wasm, download the compressed file
+  // (with progress) and hand back the unpacked stream.
+  const realFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (!/index\.wasm($|\?)/.test(url)) return realFetch(input, init);
+    return realFetch(url.replace('index.wasm', 'index.wasm.gz'), init).then(async (res) => {
+      if (!res.ok) throw new Error(res.status + ' loading the game engine');
+      const reader = res.body.getReader();
+      const chunks = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        got += value.length;
+        fill.style.width = Math.min(100, (got / GZ_BYTES) * 100) + '%';
+        label.textContent = `LOADING ${mb(got)} / ${mb(GZ_BYTES)} MB`;
+      }
+      label.textContent = 'UNPACKING';
+      const blob = new Blob(chunks);
+      const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+      const isGzip = head[0] === 0x1f && head[1] === 0x8b;  // (unless the server already unpacked it)
+      const body = isGzip ? blob.stream().pipeThrough(new DecompressionStream('gzip')) : blob.stream();
+      return new Response(body, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+    });
+  };
+
+  // The engine draws at the canvas's own pixel size: keep it matched to the
+  // box it sits in (4:3 on desktop, the whole screen on a phone) at the
+  // screen's real pixel density, so the browser never has to stretch it.
+  const screenBox = document.querySelector('.screen');
+  function fitCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = Math.max(64, Math.round(screenBox.clientWidth * dpr));
+    const h = Math.max(64, Math.round(screenBox.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+  }
+  fitCanvas();
+  if ('ResizeObserver' in window) new ResizeObserver(fitCanvas).observe(screenBox);
+  window.addEventListener('resize', fitCanvas);
+
+  // Arrow keys and Space go to the game even before it has been clicked.
+  window.addEventListener('keydown', (e) => {
+    if (started && document.activeElement !== canvas &&
+        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+      e.preventDefault();
+      canvas.focus();
+    }
+  });
+
+  if (typeof Engine === 'undefined') {
+    fail('The game files did not load. Reload the page to try again.');
+    return;
+  }
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (!('DecompressionStream' in window)) missing.push('DecompressionStream');
+  if (missing.length) {
+    fail('This browser is missing ' + missing.join(', ') + '. Try a recent Chrome, Edge, Firefox or Safari.');
+    return;
+  }
+
+  const engine = new Engine({
+    args: [],
+    canvas: canvas,
+    canvasResizePolicy: 0,
+    executable: 'index',
+    fileSizes: { 'index.pck': 103240, 'index.wasm': 39509339 },
+    focusCanvas: true,
+    gdextensionLibs: [],
+    ensureCrossOriginIsolationHeaders: false,
+    experimentalVK: false,
+    emscriptenPoolSize: 8,
+    godotPoolSize: 4,
+  });
+  engine.startGame({}).then(() => {
+    started = true;
+    overlay.hidden = true;
+    canvas.focus();
+  }, (err) => {
+    fail('The game failed to load (' + ((err && err.message) || err) + '). Reload the page to try again.');
+  });
+})();
+</script>
+</body>
+</html>

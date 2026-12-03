@@ -9,5 +9,11 @@ domain `thenakedcat.games`.
 - `index.html` - the home page.
 - `games/upstream/policy.html` - Upstream's privacy policy (the app links to
   it; Google Play's store listing uses it too).
+- `games/endless-hopper/` - Endless Hopper, playable in the browser: a Godot
+  4.7 web export (single-threaded, so no special server headers are needed).
+  The engine is stored gzipped as `index.wasm.gz` and unpacked by the page;
+  `index.pck` is the game itself. To update it, export the Godot project's
+  Web preset and replace `index.pck` (and `index.js`, the worklets and
+  `index.wasm.gz` after a Godot upgrade).
 - `app-ads.txt` - the AdMob publisher line Google checks for apps whose
   developer website is this domain.
