@@ -15,5 +15,12 @@ domain `thenakedcat.games`.
   `index.pck` is the game itself. To update it, export the Godot project's
   Web preset and replace `index.pck` (and `index.js`, the worklets and
   `index.wasm.gz` after a Godot upgrade).
+- `games/rope-racers/`, `games/slot/`, `games/shear-line/` - only the home
+  page's icons. These games are built and hosted by their own repositories,
+  and the home page links out to them:
+  - Rope Racers - zzzteph/racers, at https://rope.thenakedcat.games (its own
+    server, which also runs the multiplayer).
+  - SLOT - zzzteph/slot, at https://zzzteph.github.io/slot/.
+  - Shear Line - zzzteph/lockpick.fun, at https://lockpick.fun.
 - `app-ads.txt` - the AdMob publisher line Google checks for apps whose
   developer website is this domain.
