@@ -169,7 +169,7 @@
     <a class="home" href="../../">&larr; The Naked Cat</a>
     <h1>ENDLESS HOPPER</h1>
   </div>
-  <p class="spec">Free run, or challenge the CPU: first to row 300 wins. Roads, rivers, rails, thin ice and sinking stones.</p>
+  <p class="spec">Play an endless run, or challenge the CPU on Easy, Medium or Hard: first to row 300 wins. Roads, rivers, rails, thin ice and sinking stones.</p>
 </header>
 
 <main class="stage">
@@ -185,10 +185,11 @@
 
 <footer>
   <span>Click a menu button (or <kbd>↑</kbd><kbd>↓</kbd> then <kbd>ENTER</kbd>)</span>
-  <span>Click around your hopper: right of it hops right, left hops left, above hops forward, below hops back</span>
+  <span>Click anywhere above your hopper to hop forward</span>
+  <span>Click level with it to step left or right, below it to step back</span>
   <span>Or <kbd>↑</kbd><kbd>←</kbd><kbd>→</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
-  <span>Challenge: beat the CPU to row 300</span>
-  <span>On a phone the game fills the screen: tap around your hopper the same way</span>
+  <span>Your first game starts with a three-move tutorial</span>
+  <span>Challenge levels differ only in CPU speed; win one to unlock the next</span>
 </footer>
 
 <script src="index.js"></script>
@@ -282,7 +283,7 @@
     canvas: canvas,
     canvasResizePolicy: 0,
     executable: 'index',
-    fileSizes: { 'index.pck': 103240, 'index.wasm': 39509339 },
+    fileSizes: { 'index.pck': 108648, 'index.wasm': 39509339 },
     focusCanvas: true,
     gdextensionLibs: [],
     ensureCrossOriginIsolationHeaders: false,
