@@ -15,6 +15,12 @@ domain `thenakedcat.games`.
   `index.pck` is the game itself. To update it, export the Godot project's
   Web preset and replace `index.pck` (and `index.js`, the worklets and
   `index.wasm.gz` after a Godot upgrade).
+- `games/groundworks/` - Groundworks, playable in the browser: a Godot 4.6
+  web export (single-threaded, portrait-first), set up the same way as
+  Endless Hopper: the engine is gzipped as `index.wasm.gz`, `index.pck` is
+  the game. To update it, export the Godot project's Web preset and replace
+  `index.pck` (and `index.js`, the worklets and `index.wasm.gz` after a
+  Godot upgrade; then fix `GZ_BYTES` and `fileSizes` in its `index.html`).
 - `games/rope-racers/`, `games/slot/`, `games/shear-line/` - only the home
   page's icons. These games are built and hosted by their own repositories,
   and the home page links out to them:
