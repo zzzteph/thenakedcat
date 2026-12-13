@@ -13,7 +13,8 @@
      screen that fills the window, and a control legend (the game lays its
      remote out sideways on a wide screen). A Fullscreen button gives it the
      whole monitor. On a phone or a narrow window it fills the whole screen
-     like an app, in portrait. */
+     like an app; it is made for landscape, so a phone held upright is asked
+     to turn sideways (it still plays upright if you insist). */
   :root {
     color-scheme: dark;
     --night: #1d2126;
@@ -173,6 +174,33 @@
       box-shadow: none;
     }
   }
+  .rotate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    place-content: center;
+    justify-items: center;
+    gap: 18px;
+    padding: 24px;
+    text-align: center;
+    background: var(--night);
+  }
+  .rotate svg { width: 96px; height: 96px; animation: turn 2.4s ease-in-out infinite; }
+  @keyframes turn { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+  .rotate p { margin: 0; font-size: 20px; font-weight: 700; }
+  .rotate button {
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--muted);
+    background: transparent;
+    color: var(--muted);
+    font: 600 15px var(--font);
+  }
+  @media (pointer: coarse) and (orientation: portrait) {
+    body:not(.upright-ok) .rotate { display: grid; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rotate svg { animation: none; transform: rotate(-90deg); } }
 </style>
 </head>
 <body>
@@ -187,9 +215,15 @@
   </div>
 </header>
 
+<div class="rotate" id="rotate">
+  <svg viewBox="0 0 96 96" aria-hidden="true"><rect x="28" y="8" width="40" height="80" rx="8" fill="none" stroke="#f2cd37" stroke-width="5"/><circle cx="48" cy="78" r="3.5" fill="#f2cd37"/></svg>
+  <p>Turn your phone sideways</p>
+  <button type="button" id="upright">Play upright anyway</button>
+</div>
+
 <main class="stage">
   <div class="screen">
-    <canvas id="canvas" width="450" height="900" tabindex="0" aria-label="Groundworks game screen"></canvas>
+    <canvas id="canvas" width="960" height="480" tabindex="0" aria-label="Groundworks game screen"></canvas>
     <div class="overlay" id="overlay">
       <img src="icon.png" alt="">
       <div class="load-label" id="load-label">LOADING</div>
@@ -204,6 +238,7 @@
   <span><b>Right stick</b> or arrows: swing and reach</span>
   <span><b>Red button</b> or <kbd>Space</kbd>: dig, blade, tip, pour, lift</span>
   <span><b>Switch</b> or <kbd>Tab</kbd>: take over another machine</span>
+  <span><kbd>Q</kbd><kbd>E</kbd> or drag the view: turn the camera</span>
   <span><kbd>H</kbd> horn &middot; wheel or pinch to zoom</span>
 </footer>
 
@@ -280,6 +315,23 @@
     });
   }
 
+  // Phones: the game is made for landscape. Held upright, the page asks you to
+  // turn the phone (or play upright anyway). The first tap goes fullscreen
+  // and, where the browser allows it, locks the screen sideways.
+  document.getElementById('upright').addEventListener('click', () => {
+    document.body.classList.add('upright-ok');
+  });
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  if (coarse && screenBox.requestFullscreen) {
+    const goFull = () => {
+      if (document.fullscreenElement || document.body.classList.contains('upright-ok')) return;
+      screenBox.requestFullscreen().then(() => {
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+      }, () => {});
+    };
+    window.addEventListener('pointerup', goFull, { once: true, passive: true });
+  }
+
   // Arrow keys, Space and Tab go to the game even before it has been clicked.
   let started = false;
   window.addEventListener('keydown', (e) => {
@@ -306,7 +358,7 @@
     canvas: canvas,
     canvasResizePolicy: 0,
     executable: 'index',
-    fileSizes: { 'index.pck': 347288, 'index.wasm': 37686550 },
+    fileSizes: { 'index.pck': 394644, 'index.wasm': 37686550 },
     focusCanvas: true,
     gdextensionLibs: [],
     ensureCrossOriginIsolationHeaders: false,
