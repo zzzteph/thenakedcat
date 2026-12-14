@@ -1,110 +1,144 @@
-# thenakedcat.games
+# The Naked Cat
 
-The Naked Cat's website, served by GitHub Pages at https://thenakedcat.games. Every page is built
-by `tools/build.mjs`; the games themselves are built, released and described by their own
-repositories, and the website copies in what it needs when it publishes.
+The website of The Naked Cat, a small game studio: **https://thenakedcat.games**
 
-## How it fits together
+Every game is free to play in the browser, and most can be downloaded for Windows, Linux, macOS
+or Android. The site is static, built by a Node script and hosted on GitHub Pages.
 
-```
-game repository (private)                 this repository (public)
-  push / tag -> its pipeline               .github/workflows/pages.yml (push, every 6 h, by hand,
-    builds web + desktop + APK               or a "game-released" dispatch)
-    -> a GitHub release with                 node tools/build.mjs --fetch --mirror
-       <name>-web.zip, -windows.zip,           - web build  -> _site/games/<slug>/play/   (GitHub Pages)
-       -linux.zip, .apk ...                    - downloads  -> releases here, <slug>-v<version>
-    and describes itself in site/              - site/      -> each game's page: text, icon, screenshots
-                                               - pages      -> home, game pages, About, Privacy, 404
-```
+## Games
 
-- **Web builds** are served by GitHub Pages (a site can be up to 1 GB, and `.wasm` is served
-  compressed). **Downloads** (Windows, Linux, macOS zips and APKs) are mirrored into this
-  repository's releases, so the game repositories can stay private and the files have no size
-  worries. The download buttons link there.
-- The newest release of each game repository with a matching file wins, per file: a web build and an
-  APK may come from different releases.
-- When the pipeline cannot read a game's releases (a private repository and no `GAMES_TOKEN`), the
-  game plays from the build committed in `games/<slug>/play/`, else from `fallback_play` in
-  `games.json`. `tools/pull-builds.sh` copies the newest released web builds there, and each repository's
-  `site/` into `games/<slug>/site/`; run it and commit after a release. Groundworks' committed build predates its releases.
+| Game | Page | Repository | Platforms |
+| --- | --- | --- | --- |
+| Upstream | [/games/upstream](https://thenakedcat.games/games/upstream/) | [upstream](https://github.com/zzzteph/upstream) | Browser, Windows, Android (also on Google Play) |
+| Paper Shootout | [/games/papercut](https://thenakedcat.games/games/papercut/) | papercut (private) | Browser, Windows, Android |
+| Endless Hopper | [/games/endless-hopper](https://thenakedcat.games/games/endless-hopper/) | endless-hopper (private) | Browser, Windows, Android |
+| Groundworks | [/games/groundworks](https://thenakedcat.games/games/groundworks/) | groudworks (private) | Browser, Android |
+| SLOT | [/games/slot-racers](https://thenakedcat.games/games/slot-racers/) | slot-racers (private) | Browser, Windows |
+| Rope Racers | [/games/rope-racers](https://thenakedcat.games/games/rope-racers/) | rope-racers (private) | Browser, Windows, Linux, macOS |
+| Shear Line | [/games/shear-line](https://thenakedcat.games/games/shear-line/) | [lockpick.fun](https://github.com/zzzteph/lockpick.fun) | Browser, Windows, Linux |
 
-## Each game's site/ folder
+## How it works
 
-A game's page comes from a `site/` folder in its repository, read at the tag of the release the
-website hosts (so the page matches the build), else from the default branch:
+Each game lives in its own repository, which builds it and publishes GitHub releases. This
+repository only builds the website:
+
+1. **A game releases.** Its pipeline attaches the builds to a GitHub release: a web zip, plus any
+   Windows, Linux, macOS zips or APK.
+2. **The site rebuilds.** `.github/workflows/pages.yml` runs on every push here, every 6 hours, by
+   hand, or when a game sends a `game-released` dispatch. It runs
+   `node tools/build.mjs --fetch --mirror`, which:
+   - unpacks each game's newest web build into `games/<slug>/play/` on the site;
+   - copies the downloads into this repository's public releases (tagged `<slug>-v<version>`), so
+     the game repositories can stay private;
+   - reads each game's `site/` folder for its page: text, icon and screenshots;
+   - writes the home page, a page per game, About, Privacy, 404, `sitemap.xml` and `robots.txt`.
+3. **GitHub Pages serves the result.**
+
+If a game's repository can't be read (no `GAMES_TOKEN`), the site uses the copies committed in
+`games/<slug>/play/` and `games/<slug>/site/` instead.
+
+## What a game repository provides
+
+**Releases** with the builds attached. The file names are matched by patterns in `games.json`
+(`source.web`, `source.downloads`), for example `endless-hopper-1.0.5-web.zip`,
+`endless-hopper-1.0.5-windows.zip`, `endless-hopper-1.0.5-android.apk`.
+
+**A `site/` folder** describing the game. The site reads it at the tag of the release it hosts, so the
+page always matches the build:
 
 ```
 site/
-  .gdignore        keeps Godot from importing the folder
-  game.json        {"name", "tagline", "description": [2 paragraphs], "features": [3-6],
-                    "controls": [["input", "action"]], "platforms": ["web", "windows", "linux",
-                    "macos", "android"], "links": [{"label", "href"}], "accent": "#rrggbb",
-                    "shots": [{"file": "01.jpg", "alt": "..."}] (optional, alt text)}
-  icon.png         512x512
-  shots/01.jpg ... 3-6 screenshots, 1280x720 or 720x1280; 01 is the cover and the link preview
-  card.jpg         optional, 1200x630: the link preview instead of 01
+├── .gdignore       keeps Godot from importing the folder
+├── game.json       the text (see below)
+├── icon.png        512×512
+├── shots/          3–6 screenshots, 1280×720 or 720×1280; 01.jpg is the cover
+│   ├── 01.jpg
+│   └── 02.jpg …
+└── card.jpg        optional, 1200×630: the link preview (otherwise shots/01.jpg)
 ```
 
-Each part is optional: whatever a repository leaves out comes from its entry in `games.json` and
-`games/<slug>/`. `"override": {...}` in a `games.json` entry wins over the repository. The build's
-summary warns about each game still without `site/`.
-
-## The games
-
-| Game | Repository | Web | Downloads |
-| --- | --- | --- | --- |
-| Upstream | zzzteph/upstream | every push to main | Windows, APK (with the signing secrets); Google Play |
-| Paper Shootout | zzzteph/papercut | `v*` tags | Windows, APK |
-| Endless Hopper | zzzteph/endless-hopper | `v*` tags | Windows, APK |
-| Groundworks | zzzteph/groudworks | `v*` tags | APK |
-| SLOT | zzzteph/slot-racers | every push to main | Windows |
-| Rope Racers | zzzteph/rope-racers | Actions > release | Windows, Linux, macOS |
-| Shear Line | zzzteph/lockpick.fun | every push to main (`latest`) | Windows, Linux |
-
-## Files
-
-- `games.json` - the catalogue: the home page's order, and for each game where its builds come from
-  (`source.repo`, and a regular expression per file: `web`, `downloads.windows`,
-  `downloads.android`, ...), plus the text used until its repository has `site/`.
-- `games/<slug>/` - each game's fallback icon, `shots/` and `card.jpg` (its link preview), used until
-  its repository has `site/`; and `play/`, a committed web build, for a game with none released.
-- `content/` - the About, Privacy policy and 404 pages (HTML, wrapped in the site's layout). The privacy
-  policy is one for every game and the website; it is also published at `games/upstream/policy.html`,
-  the address the Upstream app and its Google Play listing use.
-- `assets/` - [Bulma](https://bulma.io) 1.0.4 (`bulma.min.css`, MIT, served from here: no CDN),
-  `site.css` (the few things Bulma has no class for), `site.js` (navbar burger, platform tabs, Share
-  dropdown), `logo.png` (the studio's cat) and what `tools/cards.mjs` makes from it.
-- `tools/build.mjs` - builds `_site/`. `node tools/build.mjs` builds the pages only (games play from
-  committed builds or their old homes); `--fetch` also downloads the web builds (needs `gh` and a token
-  that can read the game repositories); `--mirror` also copies the downloads into this repository's
-  releases.
-- `tools/cards.mjs` - renders the link previews (`games/<slug>/card.jpg`, `assets/card.png`) and the
-  logo's favicon PNGs with Playwright. Run it after changing a game's name, pitch or first screenshot, and
-  commit what it writes.
-- `CNAME`, `app-ads.txt` (the AdMob line Google checks), `.nojekyll` - copied as they are.
-
-## Adding a game
-
-1. Give its repository a pipeline that publishes releases with a web zip (and any downloads), and a
-   `site/` folder.
-2. Add `{"slug", "name", "source"}` to `games.json` (`name` until the first build), then commit. The
-   next publish picks it up.
-
-To publish the moment a game releases, its release job can ask this repository to rebuild (with a
-token allowed to dispatch here, as a secret in the game repository):
-
+```json
+{
+  "name": "Endless Hopper",
+  "tagline": "Hop across roads, rivers, railways and thin ice, as far as you can.",
+  "description": ["First paragraph.", "Second paragraph."],
+  "features": ["3 to 6 short points"],
+  "controls": [["Arrow keys / WASD", "Hop"]],
+  "platforms": ["web", "windows", "android"],
+  "links": [{ "label": "Google Play", "href": "https://play.google.com/…" }],
+  "accent": "#5ec8a8",
+  "shots": [{ "file": "01.jpg", "alt": "Optional alt text for a screenshot" }]
+}
 ```
+
+Anything left out falls back to the game's entry in `games.json`. To override what a repository
+says, add `"override": { … }` to that entry.
+
+## Common tasks
+
+**Preview the site locally**
+
+```bash
+node tools/build.mjs && python3 -m http.server -d _site 8000
+```
+
+Add `--fetch` to pull the real builds and `site/` folders. That needs `gh`, signed in with access to
+the game repositories.
+
+**Update the committed fallback copies after a release**
+
+```bash
+tools/pull-builds.sh
+```
+
+Then commit `games/`. With `GAMES_TOKEN` set this is optional: the live site reads the releases
+itself.
+
+**Add a game**
+
+1. Give its repository a release pipeline and a `site/` folder (see above).
+2. Add an entry to `games.json` with `slug`, `name` and `source` (the repository and the file
+   patterns). Its position in the list is its position on the home page.
+3. Commit. The next build picks it up.
+
+**Rebuild as soon as a game releases**
+
+Add this step to the game's release job, with a token that can dispatch to this repository stored
+as a secret there:
+
+```bash
 gh api repos/zzzteph/thenakedcat/dispatches -f event_type=game-released
 ```
 
+**Re-render the link previews and favicons**
+
+```bash
+node tools/cards.mjs
+```
+
+Do this after changing `assets/logo.png` or the studio's name, then commit what it writes.
+
+## Repository layout
+
+```
+games.json              the catalogue: order, sources, fallback text
+games/<slug>/           per game: fallback icon and screenshots, play/ and site/ copies
+content/                About, Privacy policy and 404 (HTML, wrapped in the site layout)
+assets/                 Bulma 1.0.4, site.css, site.js, logo and favicons
+tools/build.mjs         builds _site/
+tools/pull-builds.sh    copies released builds and site/ folders into games/
+tools/cards.mjs         renders link previews and favicons (Playwright)
+CNAME, app-ads.txt      the domain, and the AdMob line Google checks
+```
+
+The design is plain [Bulma](https://bulma.io): light or dark, following the visitor's system. It's
+served from `assets/`, with no CDN or other third party. The privacy policy covers every game and
+the website. It's also published at `/games/upstream/policy.html`, the address the Upstream app
+and its Google Play listing use.
+
 ## One-time setup
 
-- Settings > Pages: Source "GitHub Actions", custom domain `thenakedcat.games`.
-- Secret `GAMES_TOKEN`: a fine-grained personal access token, read-only "Contents" on the game
-  repositories. Without it only public game repositories can be read.
-
-## Preview locally
-
-```
-node tools/build.mjs && python3 -m http.server -d _site 8000
-```
+- **Settings > Pages:** source "GitHub Actions", custom domain `thenakedcat.games`.
+- **Settings > Secrets and variables > Actions > `GAMES_TOKEN`:** a fine-grained personal access
+  token with read-only **Contents** on the private game repositories. Mirroring the downloads uses
+  the workflow's own token.
