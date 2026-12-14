@@ -41,6 +41,20 @@ jobs:
         with:
           node-version: 22
 
+      - name: Check what GAMES_TOKEN can read
+        env:
+          T: ${{ secrets.GAMES_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then
+            echo "::warning::GAMES_TOKEN is not set, or this workflow cannot see it. Private games will be skipped."
+            exit 0
+          fi
+          echo "GAMES_TOKEN is set."
+          for r in $(node -e 'for (const g of require("./games.json").games) if (g.source?.repo) console.log(g.source.repo)'); do
+            if GH_TOKEN="$T" gh api "repos/$r" --silent 2>/dev/null; then echo "  can read $r"
+            else echo "::warning::GAMES_TOKEN cannot read $r"; fi
+          done
+
       - name: Build the site, with the games' newest builds
         env:
           SOURCES_TOKEN: ${{ secrets.GAMES_TOKEN || github.token }}
