@@ -1,347 +1,295 @@
 <!DOCTYPE html>
+<!--
+	Web page for the Godot web export (Project > Export > Web uses it via
+	html/custom_html_shell). It is Godot's default full-window page plus three
+	battery savers, described in README.md (Performance and battery):
+	frame pacing (window.ehSetFps), a lean WebGL canvas, and a drawing
+	resolution of at most 2x the CSS pixel size.
+-->
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Endless Hopper - The Naked Cat</title>
-<meta name="description" content="Endless Hopper: a low-poly lane-crossing game. Hop over roads, rivers, rails, thin ice and sinking stones, or race the CPU to row 300.">
-<link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap">
-<style>
-  /* Layout: on a desktop, a one-screen arcade cabinet (title bar, 4:3 game
-     screen, control legend). On a phone or narrow window, the game fills the
-     whole screen like an app; you play by tapping zones of the screen.
-     Deliberately single-theme (night arcade), matching the game's own HUD. */
-  :root {
-    color-scheme: dark;
-    --night: #14121f;
-    --cabinet: #1e1b2d;
-    --bezel: #2c2842;
-        --void: #07060c;
-    --ink: #ebe8f6;
-    --muted: #a39ec0;
-    --hud: #ffd447;
-    --hud-shadow: #5c4500;
-    --grass: #63c94c;
-    --shadow: rgba(0, 0, 0, 0.5);
-    --font-display: "Silkscreen", "Courier New", monospace;
-    --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  html {
-    height: 100%;
-    box-sizing: border-box;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  body { height: 100%; margin: 0; touch-action: manipulation; }
-  [hidden] { display: none !important; }
-  body {
-    box-sizing: border-box;
-    background: var(--night);
-    color: var(--ink);
-    font-family: var(--font-body);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding-block: 12px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
-    overscroll-behavior: none;
-  }
-  header, footer { width: 100%; max-width: 1100px; margin: 0 auto; }
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px 16px;
-  }
-  h1 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(22px, 3.4vw, 32px);
-    letter-spacing: 0.04em;
-    color: var(--hud);
-    text-shadow: 3px 3px 0 var(--hud-shadow);
-    text-wrap: balance;
-  }
-  .spec { margin: 0; font-size: 14px; color: var(--muted); }
-  .home { color: var(--muted); font-size: 14px; text-decoration: none; }
-  .home:hover, .home:focus-visible { color: var(--ink); text-decoration: underline; }
-  .title { display: flex; flex-direction: column; gap: 2px; }
-  .stage {
-    flex: 1;
-    min-height: 220px;
-    container-type: size;
-    display: grid;
-    place-items: center;
-  }
-  .screen {
-    position: relative;
-    box-sizing: border-box;
-    width: min(100cqw, 100cqh * 4 / 3);
-    max-width: 100%;
-    aspect-ratio: 4 / 3;
-    background: var(--void);
-    border: 6px solid var(--bezel);
-    border-radius: 10px;
-    box-shadow: 0 0 0 2px var(--cabinet), 0 18px 40px var(--shadow);
-    overflow: hidden;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-    outline: none;
-  }
-  canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--hud); }
-  .overlay {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 14px;
-    padding: 16px;
-    text-align: center;
-    background: var(--night);
-  }
-  .load-label {
-    font-family: var(--font-display);
-    font-size: 14px;
-    letter-spacing: 0.08em;
-    font-variant-numeric: tabular-nums;
-  }
-  .bar {
-    box-sizing: border-box;
-    width: min(280px, 60vw);
-    height: 16px;
-    padding: 2px;
-    border: 2px solid var(--ink);
-  }
-  .bar > i { display: block; height: 100%; width: 0; background: var(--grass); }
-  .err { max-width: 46ch; margin: 0; font-size: 14px; line-height: 1.5; }
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 22px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  footer span { display: inline-flex; align-items: center; gap: 6px; }
-  kbd {
-    font-family: var(--font-display);
-    font-size: 12px;
-    color: var(--ink);
-    background: var(--bezel);
-    border-radius: 4px;
-    padding: 2px 6px;
-    box-shadow: 0 2px 0 var(--void);
-  }
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
+		<meta name="theme-color" content="#5c708f">
+		<title>Endless Hopper</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
 
-  @media (pointer: coarse), (max-width: 640px) {
-    header, footer { display: none; }
-    body {
-      display: block;
-      padding: 0;
-    }
-    .stage { display: block; height: 100%; min-height: 0; container-type: normal; }
-    .screen {
-      width: 100%;
-      height: 100%;
-      aspect-ratio: auto;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
-</style>
-</head>
-<body>
-<header>
-  <div class="title">
-    <a class="home" href="../">&larr; Back</a>
-    <h1>ENDLESS HOPPER</h1>
-  </div>
-  <p class="spec">Play an endless run, or challenge the CPU on Easy, Medium or Hard: first to row 300 wins. Roads, rivers, rails, thin ice and sinking stones.</p>
-</header>
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
 
-<main class="stage">
-  <div class="screen">
-    <canvas id="canvas" width="960" height="720" tabindex="0" aria-label="Endless Hopper game screen"></canvas>
-    <div class="overlay" id="overlay">
-      <div class="load-label" id="load-label">LOADING</div>
-      <div class="bar" id="bar"><i id="bar-fill"></i></div>
-      <p class="err" id="err" hidden></p>
-    </div>
-  </div>
-</main>
+#canvas {
+	display: block;
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	height: 100dvh;
+}
 
-<footer>
-  <span>Click a menu button (or <kbd>↑</kbd><kbd>↓</kbd> then <kbd>ENTER</kbd>)</span>
-  <span>Click anywhere above your hopper to hop forward</span>
-  <span>Click level with it to step left or right, below it to step back</span>
-  <span>Or <kbd>↑</kbd><kbd>←</kbd><kbd>→</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
-  <span>Your first game starts with a three-move tutorial</span>
-  <span>Challenge levels differ only in CPU speed; win one to unlock the next</span>
-</footer>
+#canvas:focus {
+	outline: none;
+}
 
-<script src="index.js"></script>
-<script>
-(() => {
-  const GZ_BYTES = 10082564;  // index.wasm.gz
-  const canvas = document.getElementById('canvas');
-  const overlay = document.getElementById('overlay');
-  const label = document.getElementById('load-label');
-  const fill = document.getElementById('bar-fill');
-  const bar = document.getElementById('bar');
-  const errBox = document.getElementById('err');
-  const mb = (n) => (n / 1048576).toFixed(1);
-  let started = false;
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
 
-  function fail(msg) {
-    label.textContent = "COULDN'T START";
-    bar.hidden = true;
-    errBox.textContent = msg;
-    errBox.hidden = false;
-  }
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
 
-  // The engine (index.wasm, ~40 MB) is stored gzipped as index.wasm.gz
-  // (~10 MB). When Godot asks for index.wasm, download the compressed file
-  // (with progress) and hand back the unpacked stream.
-  const realFetch = window.fetch.bind(window);
-  window.fetch = function (input, init) {
-    const url = typeof input === 'string' ? input : (input && input.url) || '';
-    if (!/index\.wasm($|\?)/.test(url)) return realFetch(input, init);
-    return realFetch(url.replace('index.wasm', 'index.wasm.gz'), init).then(async (res) => {
-      if (!res.ok) throw new Error(res.status + ' loading the game engine');
-      const reader = res.body.getReader();
-      const chunks = [];
-      let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        got += value.length;
-        fill.style.width = Math.min(100, (got / GZ_BYTES) * 100) + '%';
-        label.textContent = `LOADING ${mb(got)} / ${mb(GZ_BYTES)} MB`;
-      }
-      label.textContent = 'UNPACKING';
-      const blob = new Blob(chunks);
-      const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
-      const isGzip = head[0] === 0x1f && head[1] === 0x8b;  // (unless the server already unpacked it)
-      const body = isGzip ? blob.stream().pipeThrough(new DecompressionStream('gzip')) : blob.stream();
-      return new Response(body, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
-    });
-  };
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
 
-  // Battery, part 1: frame pacing. The game asks for 60 frames a second
-  // while you play and 30 on menus and results (it calls window.ehSetFps).
-  // A 90 or 120 Hz phone screen would otherwise get a new frame on every
-  // refresh, so each refresh reaches the engine only when its turn comes;
-  // a skipped refresh costs nothing. Counting refreshes (not milliseconds)
-  // keeps the pace even.
-  const realRAF = window.requestAnimationFrame.bind(window);
-  const gaps = [];
-  let fpsCap = 60, refreshMs = 1000 / 60, lastTick = 0, lastDrawn = 0;
-  window.ehSetFps = (n) => { fpsCap = n; };
-  window.requestAnimationFrame = (cb) => realRAF(function tick(now) {
-    const gap = now - lastTick;
-    lastTick = now;
-    if (gap > 4 && gap < 50) {  // learn the screen's refresh interval
-      gaps.push(gap);
-      if (gaps.length > 30) gaps.shift();
-      refreshMs = gaps.slice().sort((a, b) => a - b)[gaps.length >> 1];
-    }
-    // Refreshes per frame: 60 Hz screen 1 (60 fps) or 2 (30 fps); 120 Hz 2 or 4.
-    const every = Math.max(1, Math.ceil(1000 / refreshMs / (fpsCap * 1.25)));
-    if (now - lastDrawn < (every - 0.5) * refreshMs) {
-      realRAF(tick);
-      return;
-    }
-    lastDrawn = now;
-    cb(now);
-  });
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
 
-  // Battery, part 2: the engine renders into buffers of its own and copies
-  // each finished frame onto the canvas, so the canvas itself needs no
-  // depth buffer, no anti-aliasing and no copy of the previous frame.
-  // Leaving them out saves memory traffic on every frame.
-  const realGetContext = HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext = function (type, attrs) {
-    if (this === canvas && (type === 'webgl2' || type === 'webgl')) {
-      attrs = Object.assign({}, attrs, { depth: false, stencil: false, antialias: false,
-        preserveDrawingBuffer: false, powerPreference: 'low-power' });
-    }
-    return realGetContext.call(this, type, attrs);
-  };
+#status-splash.show-image--false {
+	display: none;
+}
 
-  // Battery, part 3: pixels. The engine draws at the canvas's own pixel
-  // size, kept matched to the box it sits in (4:3 on desktop, the whole
-  // screen on a phone) at the screen's pixel density, up to 2x. Phones with
-  // 3x screens would need 2.25 times the pixels (and power) for detail that
-  // is very hard to see at arm's length.
-  const screenBox = document.querySelector('.screen');
-  function fitCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(64, Math.round(screenBox.clientWidth * dpr));
-    const h = Math.max(64, Math.round(screenBox.clientHeight * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-  }
-  fitCanvas();
-  if ('ResizeObserver' in window) new ResizeObserver(fitCanvas).observe(screenBox);
-  window.addEventListener('resize', fitCanvas);
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
 
-  // Arrow keys and Space go to the game even before it has been clicked.
-  window.addEventListener('keydown', (e) => {
-    if (started && document.activeElement !== canvas &&
-        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
-      e.preventDefault();
-      canvas.focus();
-    }
-  });
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
 
-  if (typeof Engine === 'undefined') {
-    fail('The game files did not load. Reload the page to try again.');
-    return;
-  }
-  const missing = Engine.getMissingFeatures({ threads: false });
-  if (!('DecompressionStream' in window)) missing.push('DecompressionStream');
-  if (missing.length) {
-    fail('This browser is missing ' + missing.join(', ') + '. Try a recent Chrome, Edge, Firefox or Safari.');
-    return;
-  }
+#status-progress, #status-notice {
+	display: none;
+}
 
-  const engine = new Engine({
-    args: [],
-    canvas: canvas,
-    canvasResizePolicy: 0,
-    executable: 'index',
-    fileSizes: { 'index.pck': 118680, 'index.wasm': 39509339 },
-    focusCanvas: true,
-    gdextensionLibs: [],
-    ensureCrossOriginIsolationHeaders: false,
-    experimentalVK: false,
-    emscriptenPoolSize: 8,
-    godotPoolSize: 4,
-  });
-  engine.startGame({}).then(() => {
-    started = true;
-    overlay.hidden = true;
-    canvas.focus();
-  }, (err) => {
-    fail('The game failed to load (' + ((err && err.message) || err) + '). Reload the page to try again.');
-  });
-})();
-</script>
-</body>
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script>
+(function () {
+	const canvas = document.getElementById('canvas');
+
+	// Battery, part 1: frame pacing. The game asks for 60 frames a second
+	// while you play and 30 on menus and results (it calls window.ehSetFps).
+	// A 90 or 120 Hz phone screen would otherwise get a new frame on every
+	// refresh, so each refresh reaches the engine only when its turn comes;
+	// a skipped refresh costs nothing. Counting refreshes (not milliseconds)
+	// keeps the pace even.
+	const realRAF = window.requestAnimationFrame.bind(window);
+	const gaps = [];
+	let fpsCap = 60, refreshMs = 1000 / 60, lastTick = 0, lastDrawn = 0;
+	window.ehSetFps = (n) => { fpsCap = n; };
+	window.requestAnimationFrame = (cb) => realRAF(function tick(now) {
+		const gap = now - lastTick;
+		lastTick = now;
+		if (gap > 4 && gap < 50) { // learn the screen's refresh interval
+			gaps.push(gap);
+			if (gaps.length > 30) gaps.shift();
+			refreshMs = gaps.slice().sort((a, b) => a - b)[gaps.length >> 1];
+		}
+		// Refreshes per frame: 60 Hz screen 1 (60 fps) or 2 (30 fps); 120 Hz 2 or 4.
+		const every = Math.max(1, Math.ceil(1000 / refreshMs / (fpsCap * 1.25)));
+		if (now - lastDrawn < (every - 0.5) * refreshMs) {
+			realRAF(tick);
+			return;
+		}
+		lastDrawn = now;
+		cb(now);
+	});
+
+	// Battery, part 2: the engine renders into buffers of its own and copies
+	// each finished frame onto the canvas, so the canvas itself needs no
+	// depth buffer, no anti-aliasing and no copy of the previous frame.
+	const realGetContext = HTMLCanvasElement.prototype.getContext;
+	HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+		if (this === canvas && (type === 'webgl2' || type === 'webgl')) {
+			attrs = Object.assign({}, attrs, { depth: false, stencil: false, antialias: false,
+				preserveDrawingBuffer: false, powerPreference: 'low-power' });
+		}
+		return realGetContext.call(this, type, attrs);
+	};
+
+	// Battery, part 3: pixels. The engine draws at the canvas's own pixel
+	// size: the whole window at the screen's pixel density, up to 2x. Phones
+	// with 3x screens would need 2.25 times the pixels (and power) for
+	// detail that is very hard to see at arm's length.
+	function fitCanvas() {
+		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		const w = Math.max(64, Math.round(canvas.clientWidth * dpr));
+		const h = Math.max(64, Math.round(canvas.clientHeight * dpr));
+		if (canvas.width !== w || canvas.height !== h) {
+			canvas.width = w;
+			canvas.height = h;
+		}
+	}
+	fitCanvas();
+	if ('ResizeObserver' in window) new ResizeObserver(fitCanvas).observe(canvas);
+	window.addEventListener('resize', fitCanvas);
+}());
+		</script>
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":118792,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
 </html>
+

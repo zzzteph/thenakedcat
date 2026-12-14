@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Paper Shootout</title>
+<!--
+	Paper Shootout web page (Project > Export > Web > HTML > Custom HTML Shell).
+	Instead of Godot's logo and progress bar, it shows the game's own loading
+	screen (ui/loading_screen.gd), laid out the same way, while the engine
+	downloads. The game then continues the same bar from GAME_SHARE and tells
+	this page (window.onGameLoadingShown) when it is on screen, so the page
+	fades out over an identical picture.
+	The game data is index.pck, or, where a host cannot serve .pck files,
+	game_pck.js setting window.GAME_PCK_B64 (base64 of the same file).
+-->
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: #5d4029; color: #f3e6c8; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+#loading {
+	position: absolute; inset: 0; background: #5d4029; z-index: 1;
+	font-family: "Open Sans", "Noto Sans", "Segoe UI", Roboto, Arial, sans-serif;
+	font-weight: 800; text-align: center; transition: opacity 0.25s;
+	-webkit-user-select: none; user-select: none;
+}
+#loading.gone { opacity: 0; }
+#loading > * { position: absolute; left: 0; right: 0; margin: 0; }
+#title, #caption { line-height: 1.36; white-space: pre; }
+#title { color: #f3e6c8; }
+#caption { color: #d2ad84; }
+#frame { background: #24201d; }
+#track { background: #8c6440; overflow: hidden; }
+#fill { background: #d9a42b; height: 100%; width: 0; }
+#notice { display: none; top: 40%; color: #f3e6c8; font-size: 18px; padding: 0 2rem; white-space: pre-line; }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<link rel="manifest" href="index.manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+</head>
+<body>
+<canvas id="canvas">Your browser does not support the canvas tag.</canvas>
+<noscript>Your browser does not support JavaScript.</noscript>
+<div id="loading">
+	<div id="title">PAPER
+SHOOTOUT</div>
+	<div id="frame"></div>
+	<div id="track"><div id="fill"></div></div>
+	<div id="caption">LOADING</div>
+	<div id="notice"></div>
+</div>
+<script src="index.js"></script>
+<script>
+(function () {
+	// Share of the bar this page fills while the engine downloads; the game
+	// fills the rest while it bakes its art (LoadingScreen.start_at).
+	const GAME_SHARE = 0.5;
+	const BASE = { w: 1080, h: 1920 };
+	const $ = (id) => document.getElementById(id);
+	const overlay = $('loading');
+
+	// Same layout as ui/loading_screen.gd, in the game's base pixels scaled
+	// like stretch mode canvas_items / expand.
+	function layout() {
+		const W = window.innerWidth, H = window.innerHeight;
+		const s = Math.min(W / BASE.w, H / BASE.h);
+		const px = (v) => v + 'px';
+		const barX = W / 2 - 330 * s, barY = H * 0.6, barW = 660 * s, barH = 54 * s;
+		Object.assign($('frame').style, { left: px(barX - 8 * s), top: px(barY - 8 * s), width: px(barW + 16 * s), height: px(barH + 16 * s), right: 'auto' });
+		Object.assign($('track').style, { left: px(barX), top: px(barY), width: px(barW), height: px(barH), right: 'auto' });
+		const outline = (w) => {
+			const r = [];
+			for (let a = 0; a < 16; a++) {
+				r.push(`${(Math.cos(a * Math.PI / 8) * w).toFixed(2)}px ${(Math.sin(a * Math.PI / 8) * w).toFixed(2)}px 0 #24201d`);
+			}
+			return r.join(',');
+		};
+		Object.assign($('title').style, { top: px(H * 0.6 - 520 * s), fontSize: px(150 * s), textShadow: outline(6 * s) });
+		Object.assign($('caption').style, { top: px(barY + barH + 30 * s), fontSize: px(44 * s), textShadow: outline(6 * s) });
+	}
+	layout();
+	window.addEventListener('resize', layout);
+
+	function setProgress(f) {
+		$('fill').style.width = (Math.max(0, Math.min(1, f)) * 100) + '%';
+	}
+
+	let removed = false;
+	function fadeOut() {
+		if (removed) return;
+		removed = true;
+		setProgress(GAME_SHARE);
+		overlay.classList.add('gone');
+		setTimeout(() => overlay.remove(), 300);
+	}
+	// Called by the game once its own loading screen is drawn.
+	window.onGameLoadingShown = fadeOut;
+
+	function fail(err) {
+		console.error(err);
+		const n = $('notice');
+		n.textContent = (err && err.message) ? err.message : String(err);
+		n.style.display = 'block';
+		$('caption').style.display = 'none';
+	}
+
+	const onProgress = (current, total) => {
+		if (current > 0 && total > 0) setProgress(GAME_SHARE * current / total);
+	};
+	// onProgress goes in from the start: the engine download begins in init().
+	const GODOT_CONFIG = Object.assign({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":197880,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"}, { onProgress });
+	const engine = new Engine(GODOT_CONFIG);
+	const missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length !== 0) {
+		fail(new Error('This browser is missing features the game needs:\n' + missing.join('\n')));
+		return;
+	}
+
+	function start(packBytes) {
+		let ready;
+		if (packBytes) {
+			engine.config.update({ args: ['--main-pack', 'index.pck'] });
+			ready = Promise.all([engine.init(GODOT_CONFIG.executable), engine.preloadFile(packBytes.buffer, 'index.pck')])
+				.then(() => engine.start({ onProgress }));
+		} else {
+			ready = engine.startGame({ onProgress });
+		}
+		ready.then(() => {
+			setProgress(GAME_SHARE);
+			// In case the game never reports back, do not cover it forever.
+			setTimeout(fadeOut, 4000);
+		}, fail);
+	}
+
+	// game_pck.js exists only where the host cannot serve .pck files.
+	const embedded = document.createElement('script');
+	embedded.src = 'game_pck.js';
+	embedded.onload = () => {
+		const bin = atob(window.GAME_PCK_B64);
+		const bytes = new Uint8Array(bin.length);
+		for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+		start(bytes);
+	};
+	embedded.onerror = () => start(null);
+	document.head.appendChild(embedded);
+}());
+</script>
+</body>
+</html>
+

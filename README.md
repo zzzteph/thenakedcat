@@ -23,9 +23,10 @@ game repository (private)                 this repository (public)
   worries. The download buttons link there.
 - The newest release of each game repository with a matching file wins, per file: a web build and an
   APK may come from different releases.
-- A game with no web build in a release yet plays from a build committed in `games/<slug>/play/`
-  (Endless Hopper and Groundworks, for now: delete those folders once their repositories have
-  released), or from `fallback_play` in `games.json`.
+- When the pipeline cannot read a game's releases (a private repository and no `GAMES_TOKEN`), the
+  game plays from the build committed in `games/<slug>/play/`, else from `fallback_play` in
+  `games.json`. `tools/pull-builds.sh` copies the newest released web builds there; run it and commit
+  after a release. Groundworks' committed build predates its releases.
 
 ## Each game's site/ folder
 
