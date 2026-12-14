@@ -1,4 +1,4 @@
-// thenakedcat.games: the navbar burger, the home page's platform tabs, and the Share dropdown.
+// thenakedcat.games: the navbar burger, the home page's platform filter, and the Share dropdown.
 (() => {
   // ---- Navbar burger (Bulma leaves it to the page).
   document.querySelectorAll('.navbar-burger').forEach((burger) => {
@@ -10,13 +10,17 @@
     });
   });
 
-  // ---- Platform tabs: links with data-filter, columns with data-platforms. ?platform= survives a reload.
+  // ---- Platform filter: buttons with data-filter, columns with data-platforms. ?platform= survives a reload.
   const tabs = document.querySelectorAll('[data-filter]');
   const columns = document.querySelectorAll('[data-platforms]');
   const empty = document.querySelector('[data-empty]');
   function show(filter) {
     let shown = 0;
-    tabs.forEach((t) => t.parentElement.classList.toggle('is-active', t.dataset.filter === filter));
+    tabs.forEach((t) => {
+      const on = t.dataset.filter === filter;
+      t.classList.toggle('is-white', on);
+      t.setAttribute('aria-pressed', String(on));
+    });
     columns.forEach((col) => {
       const on = filter === 'all' || col.dataset.platforms.split(' ').includes(filter);
       col.hidden = !on;

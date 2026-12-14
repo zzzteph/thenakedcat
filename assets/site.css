@@ -1,12 +1,27 @@
-/* thenakedcat.games: Bulma (assets/bulma.min.css) plus the few things it has no class for. */
+/* thenakedcat.games: Bulma (assets/bulma.min.css, dark theme) with the studio's colours, plus the few
+   things Bulma has no class for. */
+
+:root,
+[data-theme=dark] {
+  /* the yellow of the Play buttons, and a blue-grey night instead of Bulma's grey */
+  --bulma-primary-h: 44deg;
+  --bulma-primary-s: 100%;
+  --bulma-primary-l: 58%;
+  --bulma-link-h: 44deg;
+  --bulma-link-s: 100%;
+  --bulma-link-l: 58%;
+  --bulma-scheme-h: 205;
+  --bulma-scheme-s: 26%;
+}
 
 .navbar .logo { border-radius: 50%; margin-right: 0.6rem; max-height: 32px; }
-.is-rounded-icon { border-radius: 22%; }
 .has-text-current { color: inherit; }
+.has-text-current:hover { color: var(--bulma-primary); }
 
-/* Covers: a 16:9 screenshot; a portrait one whole, over a blurred copy of itself. */
+/* Covers: a 16:9 screenshot with the game's icon in the corner; a portrait one whole, over a blurred
+   copy of itself; none, the icon on the game's colour. */
 .cover { overflow: hidden; background: var(--bulma-scheme-main-ter); }
-.cover img { object-fit: cover; }
+.cover > img:first-child { object-fit: cover; }
 .cover-portrait::before {
   content: '';
   position: absolute;
@@ -14,12 +29,27 @@
   background: var(--shot) center / cover;
   filter: blur(20px) brightness(0.6);
 }
-.cover-portrait img { object-fit: contain; }
-.cover-plain img { object-fit: contain; padding: 18%; }
+.cover-portrait > img:first-child { object-fit: contain; }
+.cover-plain { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent, #5ec8a8) 45%, #121a20), #0b1013 75%); }
+.cover-plain > img:first-child { object-fit: contain; padding: 18%; }
+.image.cover img.cover-icon {
+  position: absolute;
+  top: auto;
+  left: 14px;
+  bottom: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
 .column > .cover, .shot { border-radius: var(--bulma-radius-large); }
 .shot { overflow: hidden; }
 .shot img { object-fit: cover; }
 
-/* Cards in a row line up their footers. */
+/* Cards in a row line up their buttons. */
 #games .card { height: 100%; display: flex; flex-direction: column; }
-#games .card-content { flex: 1; }
+#games .card-content { flex: 1; display: flex; flex-direction: column; }
+#games .card-content .buttons { margin-top: auto; }
+
+.button.is-linkedin { background: #0a66c2; border-color: transparent; color: #fff; }
+.button.is-linkedin:hover { background: #004182; color: #fff; }

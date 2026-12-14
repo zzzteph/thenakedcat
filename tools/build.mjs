@@ -403,8 +403,9 @@ function layout({ title, description, path: pagePath, image, body, head = '' }) 
     .map(([href, label]) => `<a class="navbar-item${pagePath !== '/' && href.startsWith(pagePath) ? ' is-active' : ''}" href="${href}">${label}</a>`)
     .join('\n');
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
+<meta name="color-scheme" content="dark">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
@@ -485,11 +486,12 @@ const portrait = (game, shot) => isPortrait(path.join(OUT, 'games', game.slug, '
 const iconUrl = (game) => (game.icon ? `/games/${game.slug}/${game.icon}` : '/assets/logo.png');
 
 // The first screenshot in a 16:9 frame; a portrait one sits whole over a blurred copy of itself.
-function cover(game) {
+function cover(game, withIcon = true) {
   const shot = game.shots && game.shots[0];
-  if (!shot) return `<figure class="image is-16by9 cover cover-plain"><img src="${iconUrl(game)}" alt=""></figure>`;
+  const icon = withIcon ? `<img class="cover-icon" src="${iconUrl(game)}" alt="">` : '';
+  if (!shot) return `<figure class="image is-16by9 cover cover-plain" style="--accent:${game.accent}"><img src="${iconUrl(game)}" alt=""></figure>`;
   const tall = portrait(game, shot);
-  return `<figure class="image is-16by9 cover${tall ? ' cover-portrait' : ''}"${tall ? ` style="--shot:url('${shotUrl(game, shot)}')"` : ''}><img src="${shotUrl(game, shot)}" alt="${esc(shot.alt)}" loading="lazy"></figure>`;
+  return `<figure class="image is-16by9 cover${tall ? ' cover-portrait' : ''}"${tall ? ` style="--shot:url('${shotUrl(game, shot)}')"` : ''}><img src="${shotUrl(game, shot)}" alt="${esc(shot.alt)}" loading="lazy">${icon}</figure>`;
 }
 
 function card(game, info) {
@@ -497,50 +499,36 @@ function card(game, info) {
   const page = `/games/${game.slug}/`;
   return `<div class="column is-half-tablet is-one-third-desktop" data-platforms="${platforms.join(' ')}">
 <div class="card">
-<div class="card-image"><a href="${page}" tabindex="-1" aria-hidden="true">${cover(game)}</a></div>
+<div class="card-image"><a href="${page}" aria-label="${esc(game.name)}">${cover(game)}</a></div>
 <div class="card-content">
-<div class="media">
-<div class="media-left"><figure class="image is-48x48"><img class="is-rounded-icon" src="${iconUrl(game)}" alt=""></figure></div>
-<div class="media-content">
-<p class="title is-5"><a class="has-text-current" href="${page}">${esc(game.name)}</a></p>
-${tags(platforms, ' is-light')}
+<p class="title is-4"><a class="has-text-current" href="${page}">${esc(game.name)}</a></p>
+<p class="subtitle is-6 has-text-grey-light">${esc(game.tagline)}</p>
+${tags(platforms, ' is-rounded')}
+<div class="buttons">${info.play ? `<a class="button is-primary" href="${info.play}"><strong>Play</strong></a>` : ''}<a class="button" href="${page}">Details</a></div>
 </div>
 </div>
-<p>${esc(game.tagline)}</p>
 </div>
-<footer class="card-footer">
-${info.play ? `<a class="card-footer-item has-text-weight-semibold" href="${info.play}">Play</a>` : ''}
-<a class="card-footer-item" href="${page}">Details</a>
-</footer>
-</div>
-</div>`;
+`;
 }
 
 function homePage(games) {
   const used = new Set(games.flatMap(({ game, info }) => platformsOf(game, info)));
-  const tabs = ['all', ...Object.keys(PLATFORMS).filter((p) => used.has(p))]
-    .map((p) => `<li${p === 'all' ? ' class="is-active"' : ''}><a href="${p === 'all' ? '/' : `/?platform=${p}`}" data-filter="${p}">${p === 'all' ? 'All games' : PLATFORMS[p]}</a></li>`)
+  const chips = ['all', ...Object.keys(PLATFORMS).filter((p) => used.has(p))]
+    .map((p) => `<button type="button" class="button is-rounded is-small${p === 'all' ? ' is-white' : ''}" data-filter="${p}" aria-pressed="${p === 'all'}">${p === 'all' ? 'All games' : PLATFORMS[p]}</button>`)
     .join('');
-  const body = `<section class="hero is-primary">
-<div class="hero-body">
+  const body = `<section class="section pb-4">
 <div class="container">
-<div class="media is-align-items-center">
-<div class="media-left is-hidden-mobile"><figure class="image is-96x96"><img class="is-rounded" src="/assets/logo.png" alt=""></figure></div>
-<div class="media-content">
-<h1 class="title is-2">${esc(SITE.name)}</h1>
-<p class="subtitle">${esc(SITE.tagline)} Play them in your browser, or download them for your computer or phone.</p>
-</div>
-</div>
-</div>
+<h1 class="title is-1">${esc(SITE.name)}</h1>
+<p class="subtitle is-4 has-text-grey-light">${esc(SITE.tagline)} Play them in your browser, or download them for your computer or phone.</p>
 </div>
 </section>
-<section class="section" id="games" aria-label="Games">
+<section class="section pt-4" id="games" aria-label="Games">
 <div class="container">
-<div class="tabs is-toggle is-centered is-small"><ul>${tabs}</ul></div>
+<div class="buttons" role="group" aria-label="Show games for">${chips}</div>
 <div class="columns is-multiline">
 ${games.map(({ game, info }) => card(game, info)).join('\n')}
 </div>
-<p class="notification is-light has-text-centered" data-empty hidden>No games for that platform yet.</p>
+<p class="has-text-grey" data-empty hidden>No games for that platform yet.</p>
 </div>
 </section>`;
   return layout({
@@ -579,18 +567,15 @@ function gamePage(game, info) {
   };
   const body = `<section class="section pb-0">
 <div class="container">
-<nav class="breadcrumb" aria-label="Breadcrumbs"><ul><li><a href="/#games">Games</a></li><li class="is-active"><a href="${page}" aria-current="page">${esc(game.name)}</a></li></ul></nav>
-<div class="columns is-variable is-6">
+<p class="mb-4"><a class="has-text-grey-light" href="/#games">&larr; All games</a></p>
+<div class="columns is-variable is-6 is-vcentered">
 <div class="column is-7">${cover(game)}</div>
 <div class="column">
-<div class="media">
-<div class="media-left"><figure class="image is-64x64"><img class="is-rounded-icon" src="${iconUrl(game)}" alt=""></figure></div>
-<div class="media-content"><h1 class="title is-2">${esc(game.name)}</h1></div>
-</div>
-<p class="subtitle">${esc(game.tagline)}</p>
-${tags(platforms, ' is-medium')}
+<h1 class="title is-1">${esc(game.name)}</h1>
+<p class="subtitle is-5 has-text-grey-light">${esc(game.tagline)}</p>
+${tags(platforms, ' is-rounded')}
 <div class="buttons">${buttons.join('')}</div>
-${downloads.length ? `<p class="heading has-text-grey mb-2">Download</p><div class="buttons">${downloads.join('')}</div>` : ''}
+${downloads.length ? `<p class="heading has-text-grey mb-2">${Object.keys(info.downloads).length ? 'Download' : 'Also on'}</p><div class="buttons">${downloads.join('')}</div>` : ''}
 <div class="buttons">${shareButton(game, abs(page))}</div>
 ${info.version ? `<p class="is-size-7 has-text-grey">Version ${esc(info.version)}${info.date ? ` &middot; ${info.date}` : ''}</p>` : ''}
 </div>
@@ -648,8 +633,8 @@ function shareButton(game, url) {
   ];
   const x = `https://x.com/intent/post?text=${t}&url=${u}`;
   const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${u}`;
-  return `<a class="button is-dark" href="${esc(x)}" target="_blank" rel="noopener">Post on X</a>
-<a class="button is-link" href="${esc(linkedin)}" target="_blank" rel="noopener">Share on LinkedIn</a>
+  return `<a class="button is-black" href="${esc(x)}" target="_blank" rel="noopener">Post on X</a>
+<a class="button is-linkedin" href="${esc(linkedin)}" target="_blank" rel="noopener">Share on LinkedIn</a>
 <div class="dropdown" data-share-menu>
 <div class="dropdown-trigger"><button type="button" class="button is-light" data-share aria-haspopup="true" aria-expanded="false" data-title="${esc(game.name)}" data-text="${esc(text)}" data-url="${esc(url)}">More</button></div>
 <div class="dropdown-menu" role="menu"><div class="dropdown-content">
