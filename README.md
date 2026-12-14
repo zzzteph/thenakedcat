@@ -24,9 +24,9 @@ domain `thenakedcat.games`.
 - `games/rope-racers/`, `games/slot/`, `games/shear-line/` - only the home
   page's icons. These games are built and hosted by their own repositories,
   and the home page links out to them:
-  - Rope Racers - zzzteph/racers, at https://rope.thenakedcat.games (its own
-    server, which also runs the multiplayer).
-  - SLOT - zzzteph/slot, at https://zzzteph.github.io/slot/.
+  - Rope Racers - zzzteph/rope-racers, at https://rope.thenakedcat.games (its own
+    server; the game itself is single-player now).
+  - SLOT - zzzteph/slot-racers, at https://zzzteph.github.io/slot-racers/.
   - Shear Line - zzzteph/lockpick.fun, at https://lockpick.fun.
 - `app-ads.txt` - the AdMob publisher line Google checks for apps whose
   developer website is this domain.
