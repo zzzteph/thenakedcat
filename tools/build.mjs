@@ -403,9 +403,9 @@ function layout({ title, description, path: pagePath, image, body, head = '' }) 
     .map(([href, label]) => `<a class="navbar-item${pagePath !== '/' && href.startsWith(pagePath) ? ' is-active' : ''}" href="${href}">${label}</a>`)
     .join('\n');
   return `<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
@@ -502,7 +502,7 @@ function card(game, info) {
 <div class="card-image"><a href="${page}" aria-label="${esc(game.name)}">${cover(game)}</a></div>
 <div class="card-content">
 <p class="title is-4"><a class="has-text-current" href="${page}">${esc(game.name)}</a></p>
-<p class="subtitle is-6 has-text-grey-light">${esc(game.tagline)}</p>
+<p class="subtitle is-6 has-text-grey">${esc(game.tagline)}</p>
 ${tags(platforms, ' is-rounded')}
 <div class="buttons">${info.play ? `<a class="button is-primary" href="${info.play}"><strong>Play</strong></a>` : ''}<a class="button" href="${page}">Details</a></div>
 </div>
@@ -514,12 +514,12 @@ ${tags(platforms, ' is-rounded')}
 function homePage(games) {
   const used = new Set(games.flatMap(({ game, info }) => platformsOf(game, info)));
   const chips = ['all', ...Object.keys(PLATFORMS).filter((p) => used.has(p))]
-    .map((p) => `<button type="button" class="button is-rounded is-small${p === 'all' ? ' is-white' : ''}" data-filter="${p}" aria-pressed="${p === 'all'}">${p === 'all' ? 'All games' : PLATFORMS[p]}</button>`)
+    .map((p) => `<button type="button" class="button is-rounded is-small${p === 'all' ? ' is-primary' : ''}" data-filter="${p}" aria-pressed="${p === 'all'}">${p === 'all' ? 'All games' : PLATFORMS[p]}</button>`)
     .join('');
   const body = `<section class="section pb-4">
 <div class="container">
 <h1 class="title is-1">${esc(SITE.name)}</h1>
-<p class="subtitle is-4 has-text-grey-light">${esc(SITE.tagline)} Play them in your browser, or download them for your computer or phone.</p>
+<p class="subtitle is-4 has-text-grey">${esc(SITE.tagline)} Play them in your browser, or download them for your computer or phone.</p>
 </div>
 </section>
 <section class="section pt-4" id="games" aria-label="Games">
@@ -567,12 +567,12 @@ function gamePage(game, info) {
   };
   const body = `<section class="section pb-0">
 <div class="container">
-<p class="mb-4"><a class="has-text-grey-light" href="/#games">&larr; All games</a></p>
+<p class="mb-4"><a class="has-text-grey" href="/#games">&larr; All games</a></p>
 <div class="columns is-variable is-6 is-vcentered">
 <div class="column is-7">${cover(game)}</div>
 <div class="column">
 <h1 class="title is-1">${esc(game.name)}</h1>
-<p class="subtitle is-5 has-text-grey-light">${esc(game.tagline)}</p>
+<p class="subtitle is-5 has-text-grey">${esc(game.tagline)}</p>
 ${tags(platforms, ' is-rounded')}
 <div class="buttons">${buttons.join('')}</div>
 ${downloads.length ? `<p class="heading has-text-grey mb-2">${Object.keys(info.downloads).length ? 'Download' : 'Also on'}</p><div class="buttons">${downloads.join('')}</div>` : ''}

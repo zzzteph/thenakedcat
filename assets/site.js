@@ -18,7 +18,7 @@
     let shown = 0;
     tabs.forEach((t) => {
       const on = t.dataset.filter === filter;
-      t.classList.toggle('is-white', on);
+      t.classList.toggle('is-primary', on);
       t.setAttribute('aria-pressed', String(on));
     });
     columns.forEach((col) => {

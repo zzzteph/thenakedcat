@@ -1,19 +1,26 @@
-/* thenakedcat.games: Bulma (assets/bulma.min.css, dark theme) with the studio's colours, plus the few
-   things Bulma has no class for. */
+/* thenakedcat.games: Bulma (assets/bulma.min.css; light or dark, as the visitor's system is) with the
+   studio's colours, plus the few things Bulma has no class for. */
 
 :root,
 [data-theme=dark] {
-  /* the yellow of the Play buttons, and a blue-grey night instead of Bulma's grey */
+  /* the yellow of the Play buttons, and blue-grey instead of Bulma's grey */
   --bulma-primary-h: 44deg;
   --bulma-primary-s: 100%;
   --bulma-primary-l: 58%;
-  --bulma-link-h: 44deg;
+  --bulma-link-h: 36deg;
   --bulma-link-s: 100%;
-  --bulma-link-l: 58%;
+  --bulma-link-l: 33%;
+  --bulma-link-on-scheme-l: 33%;
   --bulma-scheme-h: 205;
   --bulma-scheme-s: 26%;
 }
+/* text links: dark amber on light pages, the yellow itself on dark ones */
+@media (prefers-color-scheme: dark) {
+  :root { --bulma-link-h: 44deg; --bulma-link-l: 58%; --bulma-link-on-scheme-l: 58%; }
+}
 
+/* the page you are on: underlined in yellow */
+.navbar a.navbar-item.is-active { background-color: transparent; color: var(--bulma-text-strong); box-shadow: inset 0 -3px 0 var(--bulma-primary); }
 .navbar .logo { border-radius: 50%; margin-right: 0.6rem; max-height: 32px; }
 .has-text-current { color: inherit; }
 .has-text-current:hover { color: var(--bulma-primary); }
