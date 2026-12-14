@@ -1,7 +1,7 @@
 # thenakedcat.games
 
 The Naked Cat's website, served by GitHub Pages at https://thenakedcat.games. Every page is built
-from `games.json` by `tools/build.mjs`; the games themselves are built and released by their own
+by `tools/build.mjs`; the games themselves are built, released and described by their own
 repositories, and the website copies in what it needs when it publishes.
 
 ## How it fits together
@@ -13,6 +13,7 @@ game repository (private)                 this repository (public)
     -> a GitHub release with                 node tools/build.mjs --fetch --mirror
        <name>-web.zip, -windows.zip,           - web build  -> _site/games/<slug>/play/   (GitHub Pages)
        -linux.zip, .apk ...                    - downloads  -> releases here, <slug>-v<version>
+    and describes itself in site/              - site/      -> each game's page: text, icon, screenshots
                                                - pages      -> home, game pages, About, Privacy, 404
 ```
 
@@ -25,6 +26,27 @@ game repository (private)                 this repository (public)
 - A game with no web build in a release yet plays from a build committed in `games/<slug>/play/`
   (Endless Hopper and Groundworks, for now: delete those folders once their repositories have
   released), or from `fallback_play` in `games.json`.
+
+## Each game's site/ folder
+
+A game's page comes from a `site/` folder in its repository, read at the tag of the release the
+website hosts (so the page matches the build), else from the default branch:
+
+```
+site/
+  .gdignore        keeps Godot from importing the folder
+  game.json        {"name", "tagline", "description": [2 paragraphs], "features": [3-6],
+                    "controls": [["input", "action"]], "platforms": ["web", "windows", "linux",
+                    "macos", "android"], "links": [{"label", "href"}], "accent": "#rrggbb",
+                    "shots": [{"file": "01.jpg", "alt": "..."}] (optional, alt text)}
+  icon.png         512x512
+  shots/01.jpg ... 3-6 screenshots, 1280x720 or 720x1280; 01 is the cover and the link preview
+  card.jpg         optional, 1200x630: the link preview instead of 01
+```
+
+Each part is optional: whatever a repository leaves out comes from its entry in `games.json` and
+`games/<slug>/`. `"override": {...}` in a `games.json` entry wins over the repository. The build's
+summary warns about each game still without `site/`.
 
 ## The games
 
@@ -41,11 +63,11 @@ game repository (private)                 this repository (public)
 
 ## Files
 
-- `games.json` - the catalogue: each game's name, pitch, description, features, controls,
-  screenshots, platforms, and where its builds come from (`source.repo`, and a regular expression per
-  file: `web`, `downloads.windows`, `downloads.android`, ...). The order is the home page's order.
-- `games/<slug>/` - each game's icon, `shots/` (screenshots, the first is the cover) and `card.jpg`
-  (its link preview).
+- `games.json` - the catalogue: the home page's order, and for each game where its builds come from
+  (`source.repo`, and a regular expression per file: `web`, `downloads.windows`,
+  `downloads.android`, ...), plus the text used until its repository has `site/`.
+- `games/<slug>/` - each game's fallback icon, `shots/` and `card.jpg` (its link preview), used until
+  its repository has `site/`; and `play/`, a committed web build, for a game with none released.
 - `content/` - the About, Privacy policy and 404 pages (HTML, wrapped in the site's layout). The privacy
   policy is one for every game and the website; it is also published at `games/upstream/policy.html`,
   the address the Upstream app and its Google Play listing use.
@@ -62,9 +84,10 @@ game repository (private)                 this repository (public)
 
 ## Adding a game
 
-1. Give its repository a pipeline that publishes releases with a web zip (and any downloads).
-2. Add it to `games.json`, with its icon and screenshots in `games/<slug>/`.
-3. `node tools/cards.mjs`, then commit. The next publish picks it up.
+1. Give its repository a pipeline that publishes releases with a web zip (and any downloads), and a
+   `site/` folder.
+2. Add `{"slug", "name", "source"}` to `games.json` (`name` until the first build), then commit. The
+   next publish picks it up.
 
 To publish the moment a game releases, its release job can ask this repository to rebuild (with a
 token allowed to dispatch here, as a secret in the game repository):

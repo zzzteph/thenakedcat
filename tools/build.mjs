@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds thenakedcat.games into _site/ from games.json.
+// Builds thenakedcat.games into _site/ from games.json and each game repository's releases and site/.
 //
 //   node tools/build.mjs                    pages only; games play from builds committed in
 //                                           games/<slug>/play/, or from their old homes
@@ -88,10 +88,158 @@ function versionOf(release, asset) {
   return m ? m[1] : release.published_at.slice(0, 10);
 }
 
+// Through the REST API (`gh release download` needs GraphQL), straight to disk.
 function download(repo, release, asset, dir, token) {
   mkdirp(dir);
-  gh(['release', 'download', release.tag_name, '-R', repo, '-p', asset.name, '-D', dir, '--clobber'], token);
-  return path.join(dir, asset.name);
+  const file = path.join(dir, asset.name);
+  const fd = fs.openSync(file, 'w');
+  try {
+    execFileSync('gh', ['api', '-H', 'Accept: application/octet-stream', `repos/${repo}/releases/assets/${asset.id}`], {
+      env: token ? { ...process.env, GH_TOKEN: token } : process.env,
+      stdio: ['ignore', fd, 'pipe'],
+    });
+  } finally {
+    fs.closeSync(fd);
+  }
+  if (fs.statSync(file).size !== asset.size) throw new Error(`${asset.name}: got ${fs.statSync(file).size} bytes, expected ${asset.size}`);
+  return file;
+}
+
+// A file or folder of a repository at `ref` (a tag; '' for the default branch).
+const contentsPath = (repo, p, ref) => `repos/${repo}/contents/${p}${ref ? '?ref=' + encodeURIComponent(ref) : ''}`;
+const listDir = (repo, p, ref) => JSON.parse(gh(['api', contentsPath(repo, p, ref)], SOURCES_TOKEN));
+const rawFile = (repo, p, ref) =>
+  gh(['api', '-H', 'Accept: application/vnd.github.raw', contentsPath(repo, p, ref)], SOURCES_TOKEN, { binary: true });
+
+// ---------------------------------------------------------------- images
+
+// Width and height of a PNG or JPEG, from its header; null for anything else.
+function imageSize(buf) {
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  if (buf[0] === 0xff && buf[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      const m = buf[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) };
+      i += 2 + buf.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+const isPortrait = (file) => {
+  try {
+    const s = imageSize(fs.readFileSync(file));
+    return !!s && s.h > s.w;
+  } catch {
+    return false;
+  }
+};
+
+// ---------------------------------------------------------------- site/ folders
+//
+// Each game repository describes itself in site/:
+//
+//   site/game.json     {name, tagline, description[], features[], controls[[input, action]],
+//                       platforms[], links[{label, href}], accent "#rrggbb", shots? [{file, alt}]}
+//   site/icon.png      512×512
+//   site/shots/*.jpg   3–6 screenshots, 1280×720 or 720×1280; the first is the cover
+//   site/card.jpg      optional, 1200×630, the link preview
+//
+// It is read at the tag of the release the site hosts, so the page matches the build; a tag from
+// before the folder existed falls back to the default branch, and a repository without the folder
+// to the entry in games.json. games.json's `override` wins over both.
+
+const SHOT = /^[\w.-]+\.(jpe?g|png|webp)$/i;
+const MAX_IMAGE = 8 * 1024 * 1024;
+
+function siteFolder(game, refs) {
+  const repo = game.source.repo;
+  let ref = null;
+  let entries = null;
+  for (const r of [...new Set([...refs, ''])]) {
+    try {
+      entries = listDir(repo, 'site', r);
+      ref = r;
+      break;
+    } catch {
+      // no site/ at this ref
+    }
+  }
+  if (!Array.isArray(entries)) return false;
+  const at = ref ? `${repo}@${ref}` : `${repo} (default branch)`;
+  const names = new Set(entries.map((e) => e.name));
+  const dir = path.join(OUT, 'games', game.slug);
+
+  if (names.has('game.json')) {
+    let data;
+    try {
+      data = JSON.parse(rawFile(repo, 'site/game.json', ref).toString('utf8'));
+    } catch (e) {
+      warn(`${game.slug}: site/game.json in ${at} is not valid JSON (${e.message})`);
+      data = {};
+    }
+    const str = (v) => typeof v === 'string' && v.trim() !== '';
+    const strs = (v) => Array.isArray(v) && v.length > 0 && v.every(str);
+    if (str(data.name)) game.name = data.name.trim();
+    if (str(data.tagline)) game.tagline = data.tagline.trim();
+    if (strs(data.description)) game.description = data.description;
+    if (strs(data.features)) game.features = data.features;
+    if (Array.isArray(data.controls) && data.controls.every((c) => Array.isArray(c) && c.length === 2 && c.every(str))) game.controls = data.controls;
+    if (Array.isArray(data.platforms)) {
+      const known = data.platforms.filter((p) => p in PLATFORMS);
+      if (known.length) game.platforms = known;
+    }
+    if (Array.isArray(data.links)) {
+      game.links = data.links.filter((l) => l && str(l.label) && /^https?:\/\//.test(l.href || ''))
+        .map((l) => ({ label: l.label, href: l.href, ...(l.platform in PLATFORMS ? { platform: l.platform } : {}) }));
+    }
+    if (/^#[0-9a-f]{6}$/i.test(data.accent || '')) game.accent = data.accent;
+    game.alts = Array.isArray(data.shots) ? Object.fromEntries(data.shots.filter((s) => s && str(s.file) && str(s.alt)).map((s) => [path.basename(s.file), s.alt])) : {};
+  }
+
+  const fetchImage = (from, to) => {
+    const entry = entries.find((e) => e.name === path.basename(from)) || {};
+    if (entry.size > MAX_IMAGE) {
+      warn(`${game.slug}: ${from} is over ${MAX_IMAGE / 1048576} MB, skipped`);
+      return false;
+    }
+    mkdirp(path.dirname(to));
+    fs.writeFileSync(to, rawFile(repo, from, ref));
+    return true;
+  };
+
+  if (names.has('icon.png') && fetchImage('site/icon.png', path.join(dir, 'icon.png'))) game.icon = 'icon.png';
+
+  if (names.has('shots')) {
+    const files = listDir(repo, 'site/shots', ref)
+      .filter((e) => e.type === 'file' && SHOT.test(e.name))
+      .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+    if (files.length) {
+      const shotsDir = path.join(dir, 'shots');
+      rmrf(shotsDir);
+      mkdirp(shotsDir);
+      const shots = [];
+      for (const f of files) {
+        if (f.size > MAX_IMAGE) {
+          warn(`${game.slug}: site/shots/${f.name} is over ${MAX_IMAGE / 1048576} MB, skipped`);
+          continue;
+        }
+        fs.writeFileSync(path.join(shotsDir, f.name), rawFile(repo, `site/shots/${f.name}`, ref));
+        shots.push({ file: f.name, alt: (game.alts || {})[f.name] || `${game.name}, screenshot ${shots.length + 1}` });
+      }
+      if (shots.length) {
+        game.shots = shots;
+        game.card = null; // games/<slug>/card.jpg pictures the old screenshots
+      }
+    }
+  }
+  delete game.alts;
+
+  if (names.has('card.jpg') && fetchImage('site/card.jpg', path.join(dir, 'card.jpg'))) game.card = 'card.jpg';
+
+  console.log(`${game.slug}: page from site/ in ${at}`);
+  return true;
 }
 
 // ---------------------------------------------------------------- builds
@@ -144,14 +292,23 @@ function fetchGame(game) {
           continue;
         }
       }
-      info.downloads[platform] = { name: hit.asset.name, url, size: hit.asset.size, version };
+      info.downloads[platform] = { name: hit.asset.name, url, size: hit.asset.size, version, from: hit.release.tag_name };
       if (!info.version) {
         info.version = version;
         info.date = hit.release.published_at.slice(0, 10);
       }
       console.log(`${game.slug}: ${platform} download ${hit.asset.name}${MIRROR ? ' (mirrored)' : ''}`);
     }
+
+    // The page's text and pictures: site/ at the hosted release's tag.
+    const tags = [web && web.release.tag_name, ...Object.values(info.downloads).map((d) => d.from), releases[0] && releases[0].tag_name];
+    try {
+      if (!siteFolder(game, tags.filter(Boolean))) warn(`${game.slug}: ${src.repo} has no site/ folder yet, using games.json`);
+    } catch (e) {
+      warn(`${game.slug}: could not read site/ from ${src.repo}: ${String(e.stderr || e.message).trim().split('\n')[0]}`);
+    }
   }
+  Object.assign(game, game.override || {});
 
   // No web build from a release: a build committed in games/<slug>/play/, else the game's old home.
   if (!info.play) {
@@ -256,11 +413,16 @@ const badges = (platforms) =>
 
 const mb = (n) => (n / 1048576 >= 10 ? Math.round(n / 1048576) : (n / 1048576).toFixed(1)) + ' MB';
 
+const shotUrl = (game, shot) => `/games/${game.slug}/shots/${shot.file}`;
+const portrait = (game, shot) => isPortrait(path.join(OUT, 'games', game.slug, 'shots', shot.file));
+
+// A portrait screenshot sits whole in the 16:9 box, over a blurred copy of itself.
 function cover(game, cls = 'cover') {
   const shot = game.shots && game.shots[0];
-  const icon = `/games/${game.slug}/${game.icon}`;
+  const icon = game.icon ? `/games/${game.slug}/${game.icon}` : '/assets/favicon.svg';
   if (shot) {
-    return `<div class="${cls}"><img src="/games/${game.slug}/shots/${shot.file}" alt="${esc(shot.alt)}" loading="lazy"><img class="cover-icon" src="${icon}" alt=""></div>`;
+    const tall = portrait(game, shot);
+    return `<div class="${cls}${tall ? ' cover-portrait' : ''}"${tall ? ` style="--shot:url('${shotUrl(game, shot)}')"` : ''}><img src="${shotUrl(game, shot)}" alt="${esc(shot.alt)}" loading="lazy"><img class="cover-icon" src="${icon}" alt=""></div>`;
   }
   return `<div class="${cls} cover-plain" style="--accent:${game.accent}"><img class="cover-icon cover-icon-big" src="${icon}" alt=""></div>`;
 }
@@ -327,7 +489,7 @@ function gamePage(game, info) {
     name: game.name,
     description: game.tagline,
     url: abs(page),
-    image: abs(game.shots && game.shots[0] ? `/games/${game.slug}/shots/${game.shots[0].file}` : `/games/${game.slug}/${game.icon}`),
+    image: abs(shareImage(game) || '/assets/card.png'),
     gamePlatform: platforms.map((p) => PLATFORMS[p]),
     applicationCategory: 'Game',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -355,7 +517,7 @@ ${game.controls && game.controls.length ? `<section class="controls"><h2>Control
 </section>` : ''}
 </div>
 ${shots.length ? `<section class="shots"><h2>Screenshots</h2><div class="shot-grid">${shots
-    .map((s) => `<a href="/games/${game.slug}/shots/${s.file}"><img src="/games/${game.slug}/shots/${s.file}" alt="${esc(s.alt)}" loading="lazy"></a>`)
+    .map((s) => `<a href="${shotUrl(game, s)}"><img${portrait(game, s) ? ' class="portrait"' : ''} src="${shotUrl(game, s)}" alt="${esc(s.alt)}" loading="lazy"></a>`)
     .join('')}</div></section>` : ''}
 ${info.downloads.android ? `<p class="note">The APK installs outside Google Play: Android will ask you to allow installs from your browser or file manager.</p>` : ''}
 <p class="note">${esc(game.name)} keeps your progress on your device. See the <a href="/privacy/">privacy policy</a>.</p>
@@ -388,9 +550,11 @@ function shareButton(game, url) {
     .map(([n, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`;
 }
 
+// The link preview: site/card.jpg, else the card tools/cards.mjs made from the committed pictures, else
+// the first screenshot.
 function shareImage(game) {
-  if (fs.existsSync(path.join(ROOT, 'games', game.slug, 'card.jpg'))) return `/games/${game.slug}/card.jpg`;
-  return game.shots && game.shots[0] ? `/games/${game.slug}/shots/${game.shots[0].file}` : null;
+  if (game.card) return `/games/${game.slug}/${game.card}`;
+  return game.shots && game.shots[0] ? shotUrl(game, game.shots[0]) : null;
 }
 
 function contentPage(name, title, description, pagePath, extra = {}) {
@@ -406,13 +570,17 @@ mkdirp(OUT);
 for (const f of ['CNAME', 'app-ads.txt', '.nojekyll']) copy(path.join(ROOT, f), path.join(OUT, f));
 copy(path.join(ROOT, 'assets'), path.join(OUT, 'assets'));
 
-const games = catalogue.games.map((game) => {
+const games = catalogue.games.map((entry) => {
+  const game = structuredClone(entry);
   const dir = path.join(ROOT, 'games', game.slug);
-  for (const f of fs.readdirSync(dir)) {
+  game.card = fs.existsSync(path.join(dir, 'card.jpg')) ? 'card.jpg' : null;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
     if (f === 'play' || f === 'policy.html') continue;
     copy(path.join(dir, f), path.join(OUT, 'games', game.slug, f));
   }
-  return { game, info: fetchGame(game) };
+  const info = fetchGame(game);
+  Object.assign(game, { tagline: '', description: [], accent: '#5ec8a8', ...game });
+  return { game, info };
 });
 rmrf(TMP);
 

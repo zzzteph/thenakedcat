@@ -101,9 +101,9 @@
       ],
       "source": {
         "repo": "zzzteph/papercut",
-        "web": "-web\\.zip$",
+        "web": "^paper-shootout-web.*\\.zip$",
         "downloads": {
-          "windows": "-windows\\.zip$",
+          "windows": "^paper-shootout-windows.*\\.zip$",
           "android": "\\.apk$"
         }
       }
