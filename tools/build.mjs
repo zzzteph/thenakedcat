@@ -257,10 +257,7 @@ function siteFolder(game, src) {
         fs.writeFileSync(path.join(shotsDir, f.name), src.read(`site/shots/${f.name}`));
         shots.push({ file: f.name, alt: (game.alts || {})[f.name] || `${game.name}, screenshot ${shots.length + 1}` });
       }
-      if (shots.length) {
-        game.shots = shots;
-        game.card = null; // games/<slug>/card.jpg pictures the old screenshots
-      }
+      if (shots.length) game.shots = shots;
     }
   }
   delete game.alts;
@@ -396,9 +393,24 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const abs = (p) => SITE.url + p;
 const year = new Date().getUTCFullYear();
 
-function layout({ title, description, path: pagePath, image, body, head = '' }) {
+// Width, height and type of an image already in _site/, for og:image:*.
+function imageMeta(rel) {
+  try {
+    const buf = fs.readFileSync(path.join(OUT, rel));
+    const s = imageSize(buf);
+    return s ? { width: s.w, height: s.h, type: buf[0] === 0x89 ? 'image/png' : 'image/jpeg' } : null;
+  } catch {
+    return null;
+  }
+}
+const xHandle = () => '@' + SITE.social.x.replace(/\/+$/, '').split('/').pop();
+
+function layout({ title, description, path: pagePath, image, imageAlt, body, head = '', ld = [], noindex = false }) {
   const fullTitle = title ? `${title} - ${SITE.name}` : `${SITE.name} - ${SITE.tagline}`;
-  const img = image ? abs(image) : abs('/assets/card.png');
+  const imgRel = image || '/assets/card.png';
+  const img = abs(imgRel);
+  const meta = imageMeta(imgRel);
+  const alt = imageAlt || (title ? `${title}, a game by ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`);
   const nav = [['/#games', 'Games'], ['/about/', 'About'], ['/privacy/', 'Privacy']]
     .map(([href, label]) => `<a class="navbar-item${pagePath !== '/' && href.startsWith(pagePath) ? ' is-active' : ''}" href="${href}">${label}</a>`)
     .join('\n');
@@ -410,17 +422,32 @@ function layout({ title, description, path: pagePath, image, body, head = '' }) 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${abs(pagePath)}">
-<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="64x64">
+<meta name="author" content="${esc(SITE.name)}">
+<meta name="robots" content="${noindex ? 'noindex' : 'index, follow, max-image-preview:large'}">
+${noindex ? '' : `<link rel="canonical" href="${abs(pagePath)}">\n`}<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14191d" media="(prefers-color-scheme: dark)">
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="${esc(title || SITE.name)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${abs(pagePath)}">
 <meta property="og:image" content="${img}">
+${meta ? `<meta property="og:image:type" content="${meta.type}">
+<meta property="og:image:width" content="${meta.width}">
+<meta property="og:image:height" content="${meta.height}">
+` : ''}<meta property="og:image:alt" content="${esc(alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/assets/bulma.min.css">
+<meta name="twitter:site" content="${esc(xHandle())}">
+<meta name="twitter:creator" content="${esc(xHandle())}">
+<meta name="twitter:title" content="${esc(title || SITE.name)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${img}">
+<meta name="twitter:image:alt" content="${esc(alt)}">
+${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>\n`).join('')}<link rel="stylesheet" href="/assets/bulma.min.css">
 <link rel="stylesheet" href="/assets/site.css">
 ${head}</head>
 <body>
@@ -494,17 +521,22 @@ function cover(game, withIcon = true) {
   return `<figure class="image is-16by9 cover${tall ? ' cover-portrait' : ''}"${tall ? ` style="--shot:url('${shotUrl(game, shot)}')"` : ''}><img src="${shotUrl(game, shot)}" alt="${esc(shot.alt)}" loading="lazy">${icon}</figure>`;
 }
 
+// One game per row: the cover on the left, the rest beside it (stacked on phones).
 function card(game, info) {
   const platforms = platformsOf(game, info);
   const page = `/games/${game.slug}/`;
-  return `<div class="column is-half-tablet is-one-third-desktop" data-platforms="${platforms.join(' ')}">
+  return `<div class="column is-full" data-platforms="${platforms.join(' ')}">
 <div class="card">
-<div class="card-image"><a href="${page}" aria-label="${esc(game.name)}">${cover(game)}</a></div>
+<div class="columns is-gapless is-vcentered mb-0">
+<div class="column is-5"><a href="${page}" aria-label="${esc(game.name)}">${cover(game)}</a></div>
+<div class="column">
 <div class="card-content">
-<p class="title is-4"><a class="has-text-current" href="${page}">${esc(game.name)}</a></p>
-<p class="subtitle is-6 has-text-grey">${esc(game.tagline)}</p>
+<p class="title is-3 is-size-4-mobile"><a class="has-text-current" href="${page}">${esc(game.name)}</a></p>
+<p class="subtitle is-5 is-size-6-mobile has-text-grey">${esc(game.tagline)}</p>
 ${tags(platforms, ' is-rounded')}
-<div class="buttons">${info.play ? `<a class="button is-primary" href="${info.play}"><strong>Play</strong></a>` : ''}<a class="button" href="${page}">Details</a></div>
+<div class="buttons">${info.play ? `<a class="button is-primary is-medium" href="${info.play}"><strong>Play</strong></a>` : ''}<a class="button is-medium" href="${page}">Details</a></div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -520,6 +552,7 @@ function homePage(games) {
 <div class="container">
 <h1 class="title is-1">${esc(SITE.name)}</h1>
 <p class="subtitle is-4 has-text-grey">${esc(SITE.tagline)} Play them in your browser, or download them for your computer or phone.</p>
+${siteShare()}
 </div>
 </section>
 <section class="section pt-4" id="games" aria-label="Games">
@@ -536,7 +569,30 @@ ${games.map(({ game, info }) => card(game, info)).join('\n')}
     description: `${SITE.name} makes small, sharp games: ${games.map(({ game }) => game.name).join(', ')}. Play them in your browser or download them.`,
     path: '/',
     body,
+    ld: [
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: abs('/'), description: SITE.tagline, publisher: { '@id': abs('/#studio') } },
+      organization(),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: `Games by ${SITE.name}`,
+        itemListElement: games.map(({ game }, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/games/${game.slug}/`), name: game.name })),
+      },
+    ],
   });
+}
+
+function organization() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': abs('/#studio'),
+    name: SITE.name,
+    url: abs('/'),
+    logo: abs('/assets/logo.png'),
+    description: SITE.tagline,
+    sameAs: Object.values(SITE.social),
+  };
 }
 
 function gamePage(game, info) {
@@ -552,19 +608,42 @@ function gamePage(game, info) {
   for (const l of game.links || []) downloads.push(`<a class="button" href="${esc(l.href)}">${esc(l.label)}</a>`);
 
   const shots = (game.shots || []).slice(1);
-  const ld = {
-    '@context': 'https://schema.org',
-    '@type': 'VideoGame',
-    name: game.name,
-    description: game.tagline,
-    url: abs(page),
-    image: abs(shareImage(game) || '/assets/card.png'),
-    gamePlatform: platforms.map((p) => PLATFORMS[p]),
-    applicationCategory: 'Game',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-    ...(info.version ? { softwareVersion: info.version } : {}),
-  };
+  const OS = { windows: 'Windows', linux: 'Linux', macos: 'macOS', android: 'Android' };
+  const ld = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'VideoGame',
+      '@id': abs(page) + '#game',
+      name: game.name,
+      headline: game.tagline,
+      description: (game.description || []).join(' ') || game.tagline,
+      url: abs(page),
+      image: abs(shareImage(game) || '/assets/card.png'),
+      ...(game.icon ? { thumbnailUrl: abs(iconUrl(game)) } : {}),
+      ...(game.shots && game.shots.length ? { screenshot: game.shots.map((sh) => abs(shotUrl(game, sh))) } : {}),
+      gamePlatform: platforms.map((p) => PLATFORMS[p]),
+      ...(platforms.some((p) => OS[p]) ? { operatingSystem: platforms.filter((p) => OS[p]).map((p) => OS[p]).join(', ') } : {}),
+      applicationCategory: 'GameApplication',
+      playMode: 'SinglePlayer',
+      inLanguage: 'en',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: abs(page) },
+      author: { '@id': abs('/#studio') },
+      publisher: { '@id': abs('/#studio') },
+      ...(info.version ? { softwareVersion: info.version } : {}),
+      ...(info.date ? { dateModified: info.date } : {}),
+      ...(info.play ? { potentialAction: { '@type': 'PlayAction', target: info.play.startsWith('/') ? abs(info.play) : info.play } } : {}),
+    },
+    organization(),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Games', item: abs('/') },
+        { '@type': 'ListItem', position: 2, name: game.name, item: abs(page) },
+      ],
+    },
+  ];
   const body = `<section class="section pb-0">
 <div class="container">
 <p class="mb-4"><a class="has-text-grey" href="/#games">&larr; All games</a></p>
@@ -576,7 +655,7 @@ function gamePage(game, info) {
 ${tags(platforms, ' is-rounded')}
 <div class="buttons">${buttons.join('')}</div>
 ${downloads.length ? `<p class="heading has-text-grey mb-2">${Object.keys(info.downloads).length ? 'Download' : 'Also on'}</p><div class="buttons">${downloads.join('')}</div>` : ''}
-<div class="buttons">${shareButton(game, abs(page))}</div>
+${shareButtons({ name: game.name, text: `${game.name}: ${game.tagline} Free to play in your browser.`, url: abs(page) })}
 ${info.version ? `<p class="is-size-7 has-text-grey">Version ${esc(info.version)}${info.date ? ` &middot; ${info.date}` : ''}</p>` : ''}
 </div>
 </div>
@@ -607,43 +686,47 @@ ${shots.length ? `<h2 class="title is-4 mt-5">Screenshots</h2>
     return `<div class="column ${tall ? 'is-half-mobile is-one-quarter-tablet is-one-fifth-desktop' : 'is-full-mobile is-half-tablet is-one-third-desktop'}"><a href="${shotUrl(game, s)}"><figure class="image ${tall ? 'is-9by16' : 'is-16by9'} shot"><img src="${shotUrl(game, s)}" alt="${esc(s.alt)}" loading="lazy"></figure></a></div>`;
   }).join('')}</div>` : ''}
 </div>
-</section>
-<script type="application/ld+json">${JSON.stringify(ld)}</script>`;
+</section>`;
   return layout({
     title: game.name,
     description: `${game.name}: ${game.tagline} Free to play in your browser${platforms.some((p) => p !== 'web') ? ', or download it for ' + platforms.filter((p) => p !== 'web').map((p) => PLATFORMS[p]).join(', ') : ''}.`,
     path: page,
     image: shareImage(game),
+    imageAlt: `${game.name}: ${game.tagline}`,
     body,
+    ld,
   });
 }
 
-// A Share button: the phone's own share sheet, or a Bulma dropdown of links (assets/site.js). The
-// link's preview is the page's og:image.
-function shareButton(game, url) {
-  const text = `${game.name}: ${game.tagline} Free to play in your browser.`;
+// Sharing: one-click X and LinkedIn, and More: the phone's own share sheet, or a Bulma dropdown of
+// the other places (assets/site.js). The link's preview is the page's og:image.
+function shareButtons({ name, text, url }) {
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(text);
   const links = [
-    ['Reddit', `https://www.reddit.com/submit?url=${u}&title=${encodeURIComponent(game.name + ': ' + game.tagline)}`],
+    ['Reddit', `https://www.reddit.com/submit?url=${u}&title=${encodeURIComponent(text)}`],
     ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${u}`],
     ['WhatsApp', `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`],
     ['Telegram', `https://t.me/share/url?url=${u}&text=${t}`],
-    ['Email', `mailto:?subject=${encodeURIComponent(game.name)}&body=${encodeURIComponent(text + '\n\n' + url)}`],
+    ['Bluesky', `https://bsky.app/intent/compose?text=${encodeURIComponent(text + ' ' + url)}`],
+    ['Email', `mailto:?subject=${encodeURIComponent(name)}&body=${encodeURIComponent(text + '\n\n' + url)}`],
   ];
-  const x = `https://x.com/intent/post?text=${t}&url=${u}`;
+  const x = `https://x.com/intent/post?text=${t}&url=${u}&via=${encodeURIComponent(xHandle().slice(1))}`;
   const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${u}`;
-  return `<a class="button is-black" href="${esc(x)}" target="_blank" rel="noopener">Post on X</a>
+  return `<div class="buttons">
+<a class="button is-black" href="${esc(x)}" target="_blank" rel="noopener">Post on X</a>
 <a class="button is-linkedin" href="${esc(linkedin)}" target="_blank" rel="noopener">Share on LinkedIn</a>
 <div class="dropdown" data-share-menu>
-<div class="dropdown-trigger"><button type="button" class="button is-light" data-share aria-haspopup="true" aria-expanded="false" data-title="${esc(game.name)}" data-text="${esc(text)}" data-url="${esc(url)}">More</button></div>
+<div class="dropdown-trigger"><button type="button" class="button is-light" data-share aria-haspopup="true" aria-expanded="false" data-title="${esc(name)}" data-text="${esc(text)}" data-url="${esc(url)}">More</button></div>
 <div class="dropdown-menu" role="menu"><div class="dropdown-content">
 <a href="#" class="dropdown-item" data-copy>Copy link</a>
 <hr class="dropdown-divider">
 ${links.map(([n, h]) => `<a class="dropdown-item" href="${esc(h)}" target="_blank" rel="noopener">${n}</a>`).join('\n')}
 </div></div>
+</div>
 </div>`;
 }
+const siteShare = () => shareButtons({ name: SITE.name, text: `${SITE.name}: small, sharp games, free to play in your browser.`, url: abs('/') });
 
 // The link preview: site/card.jpg, else the card tools/cards.mjs made from the committed pictures, else
 // the first screenshot.
@@ -652,9 +735,13 @@ function shareImage(game) {
   return game.shots && game.shots[0] ? shotUrl(game, game.shots[0]) : null;
 }
 
-function contentPage(name, title, description, pagePath, extra = {}) {
+function contentPage(name, title, description, pagePath, { share = false, ...extra } = {}) {
   const body = fs.readFileSync(path.join(ROOT, 'content', name), 'utf8');
-  return layout({ title, description, path: pagePath, body: `<section class="section">\n<div class="container is-max-tablet">\n<div class="content">\n${body}</div>\n</div>\n</section>`, ...extra });
+  return layout({
+    title, description, path: pagePath,
+    body: `<section class="section">\n<div class="container is-max-tablet">\n<div class="content">\n${body}</div>\n${share ? `<h2 class="title is-5 mt-6">Tell a friend</h2>\n${siteShare()}\n` : ''}</div>\n</section>`,
+    ...extra,
+  });
 }
 
 // ---------------------------------------------------------------- build
@@ -682,20 +769,48 @@ rmrf(TMP);
 write('index.html', homePage(games));
 for (const { game, info } of games) write(`games/${game.slug}/index.html`, gamePage(game, info));
 
-write('about/index.html', contentPage('about.html', 'About', `${SITE.name} makes small, sharp games, free to play in your browser.`, '/about/'));
+write('about/index.html', contentPage('about.html', 'About', `${SITE.name} makes small, sharp games, free to play in your browser.`, '/about/', { share: true, ld: [organization()] }));
 const privacy = contentPage('privacy.html', 'Privacy policy', `How ${SITE.name}'s games and website handle your information.`, '/privacy/');
 write('privacy/index.html', privacy);
 // The address the Upstream app and its Google Play listing use: the same policy.
 write('games/upstream/policy.html', privacy);
-write('404.html', contentPage('404.html', 'Not found', 'That page is not here.', '/404.html'));
+write('404.html', contentPage('404.html', 'Not found', 'That page is not here.', '/404.html', { noindex: true }));
 
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
-const urls = ['/', '/about/', '/privacy/', ...games.map(({ game }) => `/games/${game.slug}/`)];
+const today = new Date().toISOString().slice(0, 10);
+const pages = [
+  { loc: '/', images: ['/assets/card.png'] },
+  ...games.map(({ game, info }) => ({
+    loc: `/games/${game.slug}/`,
+    lastmod: info.date,
+    images: [shareImage(game), ...(game.shots || []).map((sh) => shotUrl(game, sh))].filter(Boolean),
+  })),
+  { loc: '/about/' },
+  { loc: '/privacy/' },
+];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${abs(u)}</loc></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${pages.map((pg) => `  <url>
+    <loc>${abs(pg.loc)}</loc>
+    <lastmod>${pg.lastmod || today}</lastmod>
+${[...new Set(pg.images || [])].map((im) => `    <image:image><image:loc>${esc(abs(im))}</image:loc></image:image>\n`).join('')}  </url>`).join('\n')}
 </urlset>
 `);
+
+write('site.webmanifest', JSON.stringify({
+  name: SITE.name,
+  short_name: SITE.name,
+  description: SITE.tagline,
+  start_url: '/',
+  display: 'browser',
+  background_color: '#14191d',
+  theme_color: '#14191d',
+  icons: [
+    { src: '/assets/favicon.png', sizes: '64x64', type: 'image/png' },
+    { src: '/assets/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    { src: '/assets/logo.png', sizes: '274x274', type: 'image/png' },
+  ],
+}, null, 2) + '\n');
 
 // What was built, for the workflow's summary.
 const summary = games.map(({ game, info }) =>

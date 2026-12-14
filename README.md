@@ -91,8 +91,9 @@ the game repositories.
 tools/pull-builds.sh
 ```
 
-Then commit `games/`. With `GAMES_TOKEN` set this is optional: the live site reads the releases
-itself.
+It also re-renders each game's link preview (`games/<slug>/card.jpg`) from its `site/` folder. Then
+commit `games/`. With `GAMES_TOKEN` set the builds and text are read live, but the previews still
+come from here.
 
 **Add a game**
 
@@ -116,7 +117,8 @@ gh api repos/zzzteph/thenakedcat/dispatches -f event_type=game-released
 node tools/cards.mjs
 ```
 
-Do this after changing `assets/logo.png` or the studio's name, then commit what it writes.
+Do this after changing `assets/logo.png` or the studio's name, then commit what it writes. A game
+that ships its own `site/card.jpg` keeps it.
 
 ## Repository layout
 
@@ -127,9 +129,14 @@ content/                About, Privacy policy and 404 (HTML, wrapped in the site
 assets/                 Bulma 1.0.4, site.css, site.js, logo and favicons
 tools/build.mjs         builds _site/
 tools/pull-builds.sh    copies released builds and site/ folders into games/
-tools/cards.mjs         renders link previews and favicons (Playwright)
+tools/cards.mjs         renders the link previews and favicons (Playwright)
 CNAME, app-ads.txt      the domain, and the AdMob line Google checks
 ```
+
+Every page carries a description, a canonical URL, Open Graph and X card tags (1200×630 previews),
+and schema.org data (`WebSite`, `Organization`, `VideoGame`, `BreadcrumbList`). The sitemap lists the
+screenshots. Every page has share buttons: X, LinkedIn, and More (the phone's share sheet, or Copy
+link, Reddit, Facebook, WhatsApp, Telegram, Bluesky, Email).
 
 The design is plain [Bulma](https://bulma.io): light or dark, following the visitor's system. It's
 served from `assets/`, with no CDN or other third party. The privacy policy covers every game and

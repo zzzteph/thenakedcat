@@ -20,3 +20,6 @@ sed -n 's/^\([a-z0-9-]*\): web build \(.*\)$/\1 \2/p' "$tmp/log" | while read -r
   cp -R "$tmp/site/games/$slug/play" "games/$slug/play"
   echo "games/$slug/play <- $build"
 done
+
+# The link previews, from the site/ folders just copied in (needs Playwright).
+node tools/cards.mjs > /dev/null && echo "games/*/card.jpg re-rendered" || echo "tools/cards.mjs failed: run it where Playwright is installed"

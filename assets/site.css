@@ -21,7 +21,7 @@
 
 /* the page you are on: underlined in yellow */
 .navbar a.navbar-item.is-active { background-color: transparent; color: var(--bulma-text-strong); box-shadow: inset 0 -3px 0 var(--bulma-primary); }
-.navbar .logo { border-radius: 50%; margin-right: 0.6rem; max-height: 32px; }
+.navbar .navbar-brand img.logo { width: 32px; height: 32px; max-height: none; object-fit: cover; border-radius: 50%; margin-right: 0.6rem; }
 .has-text-current { color: inherit; }
 .has-text-current:hover { color: var(--bulma-primary); }
 
@@ -53,10 +53,11 @@
 .shot { overflow: hidden; }
 .shot img { object-fit: cover; }
 
-/* Cards in a row line up their buttons. */
-#games .card { height: 100%; display: flex; flex-direction: column; }
-#games .card-content { flex: 1; display: flex; flex-direction: column; }
-#games .card-content .buttons { margin-top: auto; }
-
+/* A game per row: the cover fills its side of the card. */
+#games .card { overflow: hidden; }
+#games .card .cover { border-radius: 0; }
+@media screen and (min-width: 769px) {
+  #games .card .card-content { padding: 1.5rem 2rem; }
+}
 .button.is-linkedin { background: #0a66c2; border-color: transparent; color: #fff; }
 .button.is-linkedin:hover { background: #004182; color: #fff; }
