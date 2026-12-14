@@ -56,6 +56,7 @@
         "repo": "zzzteph/upstream",
         "web": "-web\\.zip$",
         "downloads": {
+          "windows": "-windows\\.zip$",
           "android": "\\.apk$"
         }
       },
@@ -221,66 +222,6 @@
         "web": "-web\\.zip$",
         "downloads": {
           "android": "\\.apk$"
-        }
-      }
-    },
-    {
-      "slug": "rim",
-      "name": "Rim",
-      "tagline": "Run the network. Hold the city. Real-time strategy about botnets.",
-      "accent": "#5ee0c0",
-      "icon": "icon.svg",
-      "shots": [
-        {
-          "file": "menu.jpg",
-          "alt": "Rim's title screen over a city network, four botnets in its corners"
-        }
-      ],
-      "platforms": [
-        "web",
-        "windows"
-      ],
-      "description": [
-        "A real-time strategy game about botnets on a generated city network. You and up to three AI rivals start in different parts of town. There are no units: everything is done with cards.",
-        "Build an economy inside the hosts you own, research card blueprints, manufacture single-use cards and play them on hosts. Capture cards take hosts, theft cards take resources, disruption cards stop production and defence cards protect. Hold 51% of the hosts for 51 seconds, or be the last network standing."
-      ],
-      "features": [
-        "A new city network every match, with fog over everything you haven't scouted.",
-        "Every resource has to be carried home before it can be spent.",
-        "Capture, theft, disruption and defence cards, a research tree and a Firewall you load in advance.",
-        "A Learn mode, and skirmishes against 1 to 3 AI rivals."
-      ],
-      "controls": [
-        [
-          "Click a host",
-          "Select yours, or inspect a rival's"
-        ],
-        [
-          "Drag a card onto a host",
-          "Play it"
-        ],
-        [
-          "Drag the map, mouse wheel",
-          "Pan and zoom"
-        ],
-        [
-          "C, R, E, H",
-          "Cards, research, economy, history"
-        ],
-        [
-          "Space",
-          "Pause"
-        ],
-        [
-          "Esc",
-          "Menu"
-        ]
-      ],
-      "source": {
-        "repo": "zzzteph/rim",
-        "web": "-web\\.zip$",
-        "downloads": {
-          "windows": "-windows\\.zip$"
         }
       }
     },

@@ -52,11 +52,10 @@ summary warns about each game still without `site/`.
 
 | Game | Repository | Web | Downloads |
 | --- | --- | --- | --- |
-| Upstream | zzzteph/upstream | every push to main | APK (with the signing secrets); Google Play |
+| Upstream | zzzteph/upstream | every push to main | Windows, APK (with the signing secrets); Google Play |
 | Paper Shootout | zzzteph/papercut | `v*` tags | Windows, APK |
 | Endless Hopper | zzzteph/endless-hopper | `v*` tags | Windows, APK |
 | Groundworks | zzzteph/groudworks | `v*` tags | APK |
-| Rim | zzzteph/rim | every push to main | Windows |
 | SLOT | zzzteph/slot-racers | every push to main | Windows |
 | Rope Racers | zzzteph/rope-racers | Actions > release | Windows, Linux, macOS |
 | Shear Line | zzzteph/lockpick.fun | every push to main (`latest`) | Windows, Linux |
