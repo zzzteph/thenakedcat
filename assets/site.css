@@ -1,0 +1,248 @@
+/* thenakedcat.games: one stylesheet for every page. Dark, like the games' own menus. */
+:root {
+  color-scheme: dark;
+  --bg: #121a20;
+  --bg-2: #0a1015;
+  --panel: #1d2830;
+  --panel-2: #24323c;
+  --line: #31414c;
+  --ink: #e6eff4;
+  --muted: #93a7b1;
+  --blue: #3ab4ff;
+  --gold: #ffc928;
+  --radius: 16px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg-2); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(var(--bg), var(--bg-2) 70vh) no-repeat;
+  color: var(--ink);
+  font: 16px/1.6 var(--font);
+}
+a { color: var(--blue); }
+a:hover { color: #7fd0ff; }
+img { max-width: 100%; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---- header and footer */
+.top, .bottom, main { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 20px; }
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 18px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: 0.02em;
+}
+.brand img { border-radius: 9px; }
+.top nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.top nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+.top nav a:hover { color: var(--ink); background: var(--panel); }
+main { flex: 1; padding-bottom: 56px; }
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding-block: 28px 36px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.bottom a { color: var(--muted); }
+.bottom a:hover { color: var(--ink); }
+
+/* ---- home */
+.intro { padding: 28px 0 8px; }
+.intro h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spacing: 0.01em; }
+.lede { margin: 8px 0 0; color: var(--muted); font-size: 18px; max-width: 60ch; }
+.filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 20px; }
+.chip {
+  font: 600 14px var(--font);
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.chip:hover { color: var(--ink); }
+.chip[aria-pressed="true"] { color: #0b1013; background: var(--ink); border-color: var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+.empty { color: var(--muted); }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.card:hover { transform: translateY(-3px); border-color: var(--accent, var(--blue)); }
+.card[hidden] { display: none; }
+.card-link { display: block; }
+.card-body { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; flex: 1; }
+.card h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+.card h2 a { color: var(--ink); text-decoration: none; }
+.card p { margin: 0; color: #c3d2da; }
+.card .actions { margin-top: auto; padding-top: 4px; }
+
+/* ---- covers: a screenshot with the icon on it, or the icon on the game's colour */
+.cover { position: relative; aspect-ratio: 16 / 9; background: #0b1013; overflow: hidden; }
+.cover > img:first-child:not(.cover-icon) { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover-icon {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+.cover-plain {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 45%, #121a20), #0b1013 75%);
+}
+.cover-plain .cover-icon-big { position: static; width: 112px; height: 112px; border-radius: 24px; }
+
+/* ---- platform badges */
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.badge {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1px 7px;
+}
+
+/* ---- buttons */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--panel-2);
+  color: var(--ink);
+  font: 700 15px var(--font);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { color: var(--ink); border-color: var(--blue); }
+.btn small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.btn-play { background: var(--gold); border-color: var(--gold); color: #1a1405; }
+.btn-play:hover { color: #1a1405; filter: brightness(1.08); border-color: var(--gold); }
+.btn-big { padding: 11px 20px; font-size: 16px; }
+
+/* ---- game page */
+.crumbs { margin: 8px 0 18px; }
+.crumbs a { color: var(--muted); text-decoration: none; font-weight: 600; }
+.crumbs a:hover { color: var(--ink); }
+.game-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+.cover-hero { border-radius: var(--radius); border: 1px solid var(--line); }
+.game-head h1 { margin: 0; font-size: clamp(32px, 4.4vw, 48px); line-height: 1.1; }
+.game-head .lede { margin: 8px 0 14px; }
+.game-head .actions { margin-top: 18px; }
+.version { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+.game-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 36px;
+}
+.prose { max-width: 70ch; }
+.prose h2, .controls h2, .shots h2 { font-size: 21px; margin: 28px 0 10px; }
+.prose p { color: #cfdce3; }
+.prose li { color: #cfdce3; margin-bottom: 4px; }
+.controls h2 { margin-top: 0; }
+.controls table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.controls th, .controls td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.controls th { font-weight: 700; color: var(--ink); width: 45%; }
+.controls td { color: #c3d2da; }
+.shot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.shot-grid img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+.note { color: var(--muted); font-size: 14px; margin: 24px 0 0; }
+
+/* ---- share */
+.share { position: relative; }
+.share-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 220px;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.share-menu[hidden] { display: none; }
+.share-menu a, .share-menu button {
+  display: block;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 15px var(--font);
+  text-decoration: none;
+  cursor: pointer;
+}
+.share-menu a:hover, .share-menu button:hover { background: var(--panel); }
+
+/* ---- text pages */
+.page { padding-top: 12px; }
+.page h1 { font-size: clamp(30px, 4vw, 42px); margin: 0 0 6px; }
+.page .meta { color: var(--muted); margin-top: 0; }
+
+@media (max-width: 820px) {
+  .game-hero, .game-body { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .top { padding-block: 12px; }
+  .top { gap: 8px; }
+  .brand { font-size: 15px; gap: 8px; white-space: nowrap; }
+  .brand img { width: 30px; height: 30px; }
+  .top nav { gap: 0; flex-wrap: nowrap; }
+  .top nav a { padding: 6px 6px; font-size: 14px; }
+  .top nav a[href="/#games"] { display: none; }  /* the logo goes to the games */
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .card:hover { transform: none; }
+}

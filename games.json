@@ -1,0 +1,531 @@
+{
+  "site": {
+    "name": "The Naked Cat",
+    "tagline": "Small, sharp games.",
+    "url": "https://thenakedcat.games",
+    "repo": "zzzteph/thenakedcat",
+    "github": "https://github.com/zzzteph"
+  },
+  "games": [
+    {
+      "slug": "upstream",
+      "name": "Upstream",
+      "tagline": "An endless pipe-hacking climb. One leak and the run is over.",
+      "accent": "#3ab4ff",
+      "icon": "icon.svg",
+      "shots": [
+        {
+          "file": "gameplay.jpg",
+          "alt": "The water climbing through the pump station's shaft"
+        },
+        {
+          "file": "phone.jpg",
+          "alt": "Upstream on a phone, held upright"
+        }
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "description": [
+        "Deep under the city, an old pump station has woken up, and the water only goes one way: up. Every tile in the shaft starts as a sealed steel hatch. Crack the hatches open to see what's behind them, then swap the pipes around to build a route before the water gets there.",
+        "If the water reaches a dead end, a rock or a hatch you haven't opened, the station floods and your run is over. It speeds up with every row it climbs, up to eight times as fast by row 800."
+      ],
+      "features": [
+        "An endless shaft, generated as you climb. Every row has a way through.",
+        "Narrow pipes and reservoirs slow the water down when things get tight.",
+        "Hold the speed gauge to hurry the water and score up to four times the points.",
+        "Flow-freeze and Reveal powers, rocks, one-way valves and a new zone every 25 rows.",
+        "In ten languages, and made for phones: one thumb, portrait, everything in one bar."
+      ],
+      "controls": [
+        [
+          "Tap a hatch",
+          "Open it"
+        ],
+        [
+          "Tap a pipe, then a slot",
+          "Move or swap the pipe"
+        ],
+        [
+          "Hold the speed gauge",
+          "Hurry the water, for more points"
+        ]
+      ],
+      "source": {
+        "repo": "zzzteph/upstream",
+        "web": "-web\\.zip$",
+        "downloads": {
+          "android": "\\.apk$"
+        }
+      },
+      "links": [
+        {
+          "label": "Google Play",
+          "href": "https://play.google.com/store/apps/details?id=games.thenakedcat.upstream",
+          "platform": "android"
+        }
+      ],
+      "fallback_play": "https://zzzteph.github.io/upstream/"
+    },
+    {
+      "slug": "papercut",
+      "name": "Paper Shootout",
+      "tagline": "A papercut shooting gallery. Shoot the bandits, spare the civilians.",
+      "accent": "#e8c27a",
+      "icon": "icon.svg",
+      "shots": [],
+      "platforms": [
+        "web",
+        "android",
+        "windows"
+      ],
+      "description": [
+        "Paper bandits, civilians and ammo boxes pop up on wooden sticks from behind two paper counters. Shoot the bandits before they hide, spare the civilians, and hit the ammo boxes so you don't run dry.",
+        "It gets harder the longer you last, and your best score is kept. Every figure is cut from paper drawn in code, and every sound is synthesised."
+      ],
+      "features": [
+        "An endless gallery that speeds up as you go.",
+        "A two-barrel gun that reloads itself, with spare shells scattered on the table.",
+        "Made for phones, in portrait. Plays with a mouse too."
+      ],
+      "controls": [
+        [
+          "Tap or click",
+          "Shoot"
+        ],
+        [
+          "Esc or P",
+          "Pause"
+        ]
+      ],
+      "source": {
+        "repo": "zzzteph/papercut",
+        "web": "-web\\.zip$",
+        "downloads": {
+          "windows": "-windows\\.zip$",
+          "android": "\\.apk$"
+        }
+      }
+    },
+    {
+      "slug": "endless-hopper",
+      "name": "Endless Hopper",
+      "tagline": "A low-poly lane-crossing game. Hop as far as you can.",
+      "accent": "#ffd447",
+      "icon": "icon.svg",
+      "shots": [
+        {
+          "file": "menu.jpg",
+          "alt": "Endless Hopper's title screen over a road, a river and the woods"
+        }
+      ],
+      "platforms": [
+        "web",
+        "android",
+        "windows"
+      ],
+      "description": [
+        "Hop across roads, rivers, railways, thin ice and sinking stones. Traffic speeds up as you go, and the camera creeps forward, so standing still too long ends your run too.",
+        "Play an endless run, or take the challenge: race the computer to row 300 on Easy, Medium or Hard."
+      ],
+      "features": [
+        "Seven kinds of lane: grass, roads, rivers with logs, lily pads, railways, thin ice and sinking stones.",
+        "Free run for a high score, or a race against the CPU to row 300.",
+        "Everything generated in code: meshes, textures and sounds."
+      ],
+      "controls": [
+        [
+          "Arrows or W A S D",
+          "Hop"
+        ],
+        [
+          "Click or tap around your hopper",
+          "Hop that way: ahead, back, left or right"
+        ],
+        [
+          "Enter",
+          "Choose a menu button"
+        ]
+      ],
+      "source": {
+        "repo": "zzzteph/endless-hopper",
+        "web": "-web\\.zip$",
+        "downloads": {
+          "windows": "-windows\\.zip$",
+          "android": "\\.apk$"
+        }
+      }
+    },
+    {
+      "slug": "groundworks",
+      "name": "Groundworks",
+      "tagline": "A toy construction crew in a big sandbox. Build the road together.",
+      "accent": "#f2cd37",
+      "icon": "icon.png",
+      "shots": [
+        {
+          "file": "toys.jpg",
+          "alt": "The toy machines and the RC transmitter on the building site"
+        },
+        {
+          "file": "play.jpg",
+          "alt": "Driving a machine on the site, in landscape"
+        },
+        {
+          "file": "menu.jpg",
+          "alt": "The start screen: pick your machine and your crew"
+        }
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "description": [
+        "Pick an excavator, bulldozer, dump truck, concrete mixer or crane and drive it with an RC remote. The AI crew drives the rest, and together you cut through a hill, fill a dry creek, pour concrete and set slabs until the road runs from gate to gate.",
+        "The machines are glossy plastic toys, and the ground is real material: sand and gravel slide until they settle, and a heap that is too steep stops a machine."
+      ],
+      "features": [
+        "Five machines, each with its own job. Switch between them at any time.",
+        "An AI crew of 2 to 5 machines that works alongside you.",
+        "A remote drawn like a real hobby RC transmitter. Made for landscape."
+      ],
+      "controls": [
+        [
+          "Left stick or W A S D",
+          "Drive"
+        ],
+        [
+          "Right stick or arrows",
+          "Swing and reach"
+        ],
+        [
+          "Red button or Space",
+          "Dig, blade, tip, pour, lift"
+        ],
+        [
+          "Switch or Tab",
+          "Take over another machine"
+        ],
+        [
+          "Drag the view, or Q and E",
+          "Turn the camera"
+        ],
+        [
+          "Pinch or the mouse wheel",
+          "Zoom"
+        ]
+      ],
+      "source": {
+        "repo": "zzzteph/groudworks",
+        "web": "-web\\.zip$",
+        "downloads": {
+          "android": "\\.apk$"
+        }
+      }
+    },
+    {
+      "slug": "rim",
+      "name": "Rim",
+      "tagline": "Run the network. Hold the city. Real-time strategy about botnets.",
+      "accent": "#5ee0c0",
+      "icon": "icon.svg",
+      "shots": [
+        {
+          "file": "menu.jpg",
+          "alt": "Rim's title screen over a city network, four botnets in its corners"
+        }
+      ],
+      "platforms": [
+        "web",
+        "windows"
+      ],
+      "description": [
+        "A real-time strategy game about botnets on a generated city network. You and up to three AI rivals start in different parts of town. There are no units: everything is done with cards.",
+        "Build an economy inside the hosts you own, research card blueprints, manufacture single-use cards and play them on hosts. Capture cards take hosts, theft cards take resources, disruption cards stop production and defence cards protect. Hold 51% of the hosts for 51 seconds, or be the last network standing."
+      ],
+      "features": [
+        "A new city network every match, with fog over everything you haven't scouted.",
+        "Every resource has to be carried home before it can be spent.",
+        "Capture, theft, disruption and defence cards, a research tree and a Firewall you load in advance.",
+        "A Learn mode, and skirmishes against 1 to 3 AI rivals."
+      ],
+      "controls": [
+        [
+          "Click a host",
+          "Select yours, or inspect a rival's"
+        ],
+        [
+          "Drag a card onto a host",
+          "Play it"
+        ],
+        [
+          "Drag the map, mouse wheel",
+          "Pan and zoom"
+        ],
+        [
+          "C, R, E, H",
+          "Cards, research, economy, history"
+        ],
+        [
+          "Space",
+          "Pause"
+        ],
+        [
+          "Esc",
+          "Menu"
+        ]
+      ],
+      "source": {
+        "repo": "zzzteph/rim",
+        "web": "-web\\.zip$",
+        "downloads": {
+          "windows": "-windows\\.zip$"
+        }
+      }
+    },
+    {
+      "slug": "slot-racers",
+      "name": "SLOT",
+      "tagline": "Slot-car racing with one trigger. You never steer.",
+      "accent": "#ffd84d",
+      "icon": "icon.png",
+      "shots": [
+        {
+          "file": "hero.jpg",
+          "alt": "Slot cars racing on a table-top track"
+        },
+        {
+          "file": "race.jpg",
+          "alt": "Four cars side by side through a bend, current glowing in the braids"
+        },
+        {
+          "file": "bridge.jpg",
+          "alt": "The Figure 8: every lane crosses the others on the bridge"
+        },
+        {
+          "file": "off.jpg",
+          "alt": "Off! A car spun out of its slot, the marshal on the way"
+        },
+        {
+          "file": "cars.jpg",
+          "alt": "Choosing a car: a white Rally turning on the turntable"
+        },
+        {
+          "file": "tracks.jpg",
+          "alt": "Choosing a track and a lane"
+        }
+      ],
+      "platforms": [
+        "web",
+        "windows"
+      ],
+      "description": [
+        "Your car's guide blade is in the slot, and the track takes it wherever the track goes. All you have is the trigger: squeeze it and the car goes, squeeze harder and it goes faster.",
+        "Every bend has a speed it can be taken at. Near the limit the tail swings out, and that is your only warning. Too fast and you're off, and the marshal's two seconds never come back."
+      ],
+      "features": [
+        "Four circuits: the Circle, the Figure 8 with its bridge, Neon Harbour and the Serpent.",
+        "Five cars in six colours each. They all drive the same, so the race is between drivers.",
+        "Four lanes, and the lane is a choice: the inside is shorter, its bends tighter.",
+        "Up to three rivals on Easy, Medium or Hard, using the same single trigger you do.",
+        "Records for your best lap and best race on every track."
+      ],
+      "controls": [
+        [
+          "Drag the red trigger",
+          "More or less power. Let go to brake"
+        ],
+        [
+          "Space, Up or W",
+          "Power: it builds the longer you hold"
+        ],
+        [
+          "Gamepad right trigger",
+          "Power"
+        ],
+        [
+          "Z or the mouse wheel",
+          "See the whole circuit, or ride with your car"
+        ],
+        [
+          "R",
+          "Restart the race"
+        ],
+        [
+          "Esc",
+          "Pause"
+        ]
+      ],
+      "source": {
+        "repo": "zzzteph/slot-racers",
+        "web": "-web\\.zip$",
+        "downloads": {
+          "windows": "-windows\\.zip$"
+        }
+      }
+    },
+    {
+      "slug": "rope-racers",
+      "name": "Rope Racers",
+      "tagline": "A top-down racer where your car is tied to the mouse by a rope.",
+      "accent": "#ff7a45",
+      "icon": "icon.png",
+      "shots": [
+        {
+          "file": "hero.jpg",
+          "alt": "Low-poly race cars pulled down a track on ropes, one flipping through the air"
+        },
+        {
+          "file": "race-pack.jpg",
+          "alt": "Five cars nose to tail through a bend on the Circle"
+        },
+        {
+          "file": "race-bridge.jpg",
+          "alt": "Figure 8: cars drifting under the bridge"
+        },
+        {
+          "file": "race-caution.jpg",
+          "alt": "Neon Harbour under a yellow flag after a rival went off"
+        },
+        {
+          "file": "garage.jpg",
+          "alt": "The garage, fitting an engine part"
+        },
+        {
+          "file": "track-select.jpg",
+          "alt": "The track select screen with a live preview"
+        }
+      ],
+      "platforms": [
+        "web",
+        "windows"
+      ],
+      "description": [
+        "There is no throttle and no steering wheel. The farther the cursor is from your car, the harder the rope pulls, so distance is speed and direction is steering. Bring the cursor back close and the tyres bite again: that is the only brake you have.",
+        "Under the rope is a real car, with a tyre model, suspension, weight transfer and rollovers when you throw it at a corner badly enough."
+      ],
+      "features": [
+        "Four circuits: the Circle, the Figure 8, Neon Harbour and the six-screen Serpent.",
+        "Five cars: Sport, Kart, Rally, Grand Tourer and Formula.",
+        "Rivals with personalities, who crack under pressure and leave debris on the line.",
+        "Damage that matters, a career, a garage full of parts, and medals for every car on every track.",
+        "Every sound synthesised and every picture drawn from the game's own models."
+      ],
+      "controls": [
+        [
+          "Move the cursor",
+          "Steer and accelerate: distance is throttle"
+        ],
+        [
+          "Cursor close to the car",
+          "Brake"
+        ],
+        [
+          "Yank sideways at speed",
+          "Drift, which charges the boost"
+        ],
+        [
+          "Click",
+          "Fire the boost"
+        ],
+        [
+          "Esc",
+          "Pause"
+        ],
+        [
+          "M",
+          "Music on or off"
+        ]
+      ],
+      "source": {
+        "repo": "zzzteph/rope-racers",
+        "web": "-web\\.zip$",
+        "downloads": {
+          "windows": "-windows\\.zip$",
+          "linux": "-linux\\.zip$",
+          "macos": "-macos\\.zip$"
+        }
+      },
+      "fallback_play": "https://rope.thenakedcat.games/"
+    },
+    {
+      "slug": "shear-line",
+      "name": "Shear Line",
+      "tagline": "A lockpicking simulator with no dice roll behind it.",
+      "accent": "#c9a227",
+      "icon": "icon.png",
+      "shots": [
+        {
+          "file": "pins.jpg",
+          "alt": "Ironhold Spool Trainer: one pin set, a spool caught at the shear line"
+        },
+        {
+          "file": "discs.jpg",
+          "alt": "Vantage Disc Detainer 6 with three of six gates found"
+        }
+      ],
+      "platforms": [
+        "web",
+        "windows",
+        "linux"
+      ],
+      "description": [
+        "In most games lockpicking is a minigame with a dice roll behind it. Here the lock itself is simulated: pins, springs, a plug and a tension wrench. A pin sets when you lift it to the shear line while the plug is binding it. A spool gives you a false set. Push a pin too far and it oversets.",
+        "Training colours the pins and shows which one is binding. Normal shows the same lock without the hints, and every lock ranks your time."
+      ],
+      "features": [
+        "27 locks: pin tumblers with spools, serrated pins, mushrooms and T-pins, combination locks and disc detainers.",
+        "A tutorial of 10 short lessons.",
+        "Lock Blitz: five minutes, open as many locks as you can.",
+        "A snap gun, a lock editor with share codes, trophies and two themes."
+      ],
+      "controls": [
+        [
+          "Q (hold)",
+          "Tension wrench"
+        ],
+        [
+          "Left and right arrows",
+          "Move the pick"
+        ],
+        [
+          "Space (hold)",
+          "Lift the pin, or turn the disc"
+        ],
+        [
+          "1 to 0",
+          "Wrench pressure"
+        ],
+        [
+          "C (hold)",
+          "Ease the plug back"
+        ],
+        [
+          "R",
+          "Restart"
+        ],
+        [
+          "Esc",
+          "Pause"
+        ]
+      ],
+      "source": {
+        "repo": "zzzteph/lockpick.fun",
+        "tag": "latest",
+        "web": "^shear-line-v[0-9.]+-web\\.zip$",
+        "downloads": {
+          "windows": "^shear-line-v[0-9.]+-windows\\.zip$",
+          "linux": "^shear-line-v[0-9.]+-linux\\.zip$"
+        }
+      },
+      "links": [
+        {
+          "label": "Classic version",
+          "href": "https://lockpick.fun/classic/"
+        }
+      ],
+      "fallback_play": "https://lockpick.fun/"
+    }
+  ]
+}

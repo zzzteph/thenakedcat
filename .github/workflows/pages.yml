@@ -1,21 +1,29 @@
-# Publishes the website to GitHub Pages (https://thenakedcat.games) on every
-# push to main, by hand (Actions > Publish website > Run workflow), and once a
-# week. Upstream's privacy policy is taken fresh from the game's repository
-# (zzzteph/upstream, web/privacy.html) each time, so the copy here never goes
-# out of date; if that fetch fails, the committed copy is used.
-# Repository settings: Pages > Source must be "GitHub Actions", and the custom
-# domain thenakedcat.games is set there.
+# Publishes thenakedcat.games to GitHub Pages: on every push to main, by hand (Actions > Publish website
+# > Run workflow), every six hours, and whenever a game repository asks (a repository_dispatch of type
+# "game-released", see README.md).
+#
+# tools/build.mjs builds the pages from games.json, puts each game's newest web build (from its own
+# repository's releases) under games/<slug>/play/, and copies the downloads (Windows, Linux, macOS,
+# APK) into this repository's releases, so the game repositories can stay private.
+#
+# One-time setup:
+#   - Settings > Pages > Source: "GitHub Actions"; custom domain thenakedcat.games.
+#   - A secret GAMES_TOKEN: a fine-grained personal access token with read access to "Contents" of
+#     the game repositories (it reads their releases). Without it, only public game repositories are
+#     read.
 name: Publish website
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  repository_dispatch:
+    types: [game-released]
   schedule:
-    - cron: "17 4 * * 1"
+    - cron: "17 */6 * * *"
 
 permissions:
-  contents: read
+  contents: write  # the download releases
   pages: write
   id-token: write
 
@@ -29,28 +37,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Assemble the site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the site, with the games' newest builds
+        env:
+          SOURCES_TOKEN: ${{ secrets.GAMES_TOKEN || github.token }}
+          SITE_TOKEN: ${{ github.token }}
+        run: node tools/build.mjs --fetch --mirror
+
+      - name: Check what the stores and the apps rely on
         run: |
-          # Every tracked file but the workflows and the README.
-          mkdir -p _site
-          git ls-files | grep -v -e '^\.github/' -e '^README\.md$' | while read -r f; do
-            mkdir -p "_site/$(dirname "$f")"
-            cp "$f" "_site/$f"
-          done
-          # Upstream's privacy policy: the game repository's copy is the source.
-          if curl -fsSL --retry 3 https://raw.githubusercontent.com/zzzteph/upstream/main/web/privacy.html -o /tmp/policy.html \
-              && grep -q "Privacy Policy" /tmp/policy.html; then
-            cp /tmp/policy.html _site/games/upstream/policy.html
-            echo "Privacy policy taken from zzzteph/upstream."
-          else
-            echo "Could not fetch the policy: using the committed copy."
-          fi
-          # Everything the stores and the app rely on must be there.
-          for f in index.html CNAME app-ads.txt games/upstream/policy.html games/upstream/icon.svg; do
+          for f in index.html CNAME app-ads.txt privacy/index.html games/upstream/policy.html 404.html sitemap.xml; do
             test -s "_site/$f" || { echo "Missing: $f"; exit 1; }
           done
           grep -q "pub-5608256652020683" _site/app-ads.txt
-          find _site -type f | sort
+          grep -q "Privacy policy" _site/games/upstream/policy.html
+          du -sh _site
+          find _site -type f | sort | head -300
 
       - uses: actions/configure-pages@v6
 
