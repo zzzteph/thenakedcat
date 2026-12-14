@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Renders the images the site's link previews use, with the Chromium that Playwright drives:
-//   assets/favicon.png, assets/apple-touch-icon.png   from assets/favicon.svg
+//   assets/favicon.png, assets/apple-touch-icon.png   from assets/logo.png (the studio's cat)
 //   assets/card.png                                   the studio's preview (home, About, ...)
 //   games/<slug>/card.jpg                             each game's preview: screenshot, icon, name
 // Run it after changing games.json or a game's first screenshot, and commit what it writes:
@@ -58,11 +58,11 @@ for (const g of games) {
     accent: g.accent,
   }), `games/${g.slug}/card.jpg`, { type: 'jpeg', quality: 86 });
 }
-await render(card({ bg: null, icon: url('assets/favicon.svg'), title: site.name, line: site.tagline + ' ' + games.length + ' games to play in your browser.', accent: '#ffc928' }), 'assets/card.png');
+await render(card({ bg: null, icon: url('assets/logo.png'), title: site.name, line: site.tagline + ' ' + games.length + ' games to play in your browser.', accent: '#ffc928' }), 'assets/card.png');
 
 for (const [size, out] of [[64, 'assets/favicon.png'], [180, 'assets/apple-touch-icon.png']]) {
   await page.setViewportSize({ width: size, height: size });
-  await render(`<html><body style="margin:0;background:transparent"><img src="${url('assets/favicon.svg')}" width="${size}" height="${size}"></body></html>`, out, { omitBackground: true });
+  await render(`<html><body style="margin:0;background:transparent"><img src="${url('assets/logo.png')}" width="${size}" height="${size}"></body></html>`, out, { omitBackground: true });
 }
 fs.rmSync(tmp, { force: true });
 await browser.close();

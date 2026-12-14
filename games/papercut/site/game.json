@@ -1,0 +1,22 @@
+{
+  "name": "Paper Shootout",
+  "tagline": "Shoot the paper bandits before they duck, spare the civilians, keep the shotgun fed.",
+  "description": [
+    "Paper Shootout is an endless fairground shooting gallery made for phones. Paper bandits, civilians and ammo boxes pop up on sticks behind two counters. Tap a bandit to shoot it before it hides. Every bandit that gets away costs a life, and so does every civilian you hit. The game gets faster for the first two and a half minutes, and the run ends when your lives run out.",
+    "You shoot a double-barrelled shotgun that reloads itself after both barrels. Your spare shells lie on the table in front of you, so you can see what is left. Shoot ammo boxes to stay stocked. Everything is cut paper: shot figures tear in two and the pieces fall away. The art and the sounds are all made in code."
+  ],
+  "features": [
+    "3 bandits to shoot, 4 civilians to spare and ammo boxes worth 4 shells",
+    "1 point per bandit, no multipliers; every 50 bandits give an extra life, up to 6",
+    "Start with 3 lives and 8 shells, carry up to 20",
+    "Automatic reload in 0.3 seconds after both barrels",
+    "Up to 5 figures at once when the pace peaks",
+    "Your best score is saved on the device"
+  ],
+  "controls": [
+    ["Tap / left click", "Shoot"],
+    ["Pause button, Esc or P", "Pause"]
+  ],
+  "platforms": ["web", "windows", "android"],
+  "accent": "#b5443a"
+}

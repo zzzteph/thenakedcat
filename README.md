@@ -25,8 +25,8 @@ game repository (private)                 this repository (public)
   APK may come from different releases.
 - When the pipeline cannot read a game's releases (a private repository and no `GAMES_TOKEN`), the
   game plays from the build committed in `games/<slug>/play/`, else from `fallback_play` in
-  `games.json`. `tools/pull-builds.sh` copies the newest released web builds there; run it and commit
-  after a release. Groundworks' committed build predates its releases.
+  `games.json`. `tools/pull-builds.sh` copies the newest released web builds there, and each repository's
+  `site/` into `games/<slug>/site/`; run it and commit after a release. Groundworks' committed build predates its releases.
 
 ## Each game's site/ folder
 
@@ -71,14 +71,15 @@ summary warns about each game still without `site/`.
 - `content/` - the About, Privacy policy and 404 pages (HTML, wrapped in the site's layout). The privacy
   policy is one for every game and the website; it is also published at `games/upstream/policy.html`,
   the address the Upstream app and its Google Play listing use.
-- `assets/` - the stylesheet, the script (platform filter, Share button), the icon and the studio's
-  link preview.
+- `assets/` - [Bulma](https://bulma.io) 1.0.4 (`bulma.min.css`, MIT, served from here: no CDN),
+  `site.css` (the few things Bulma has no class for), `site.js` (navbar burger, platform tabs, Share
+  dropdown), `logo.png` (the studio's cat) and what `tools/cards.mjs` makes from it.
 - `tools/build.mjs` - builds `_site/`. `node tools/build.mjs` builds the pages only (games play from
   committed builds or their old homes); `--fetch` also downloads the web builds (needs `gh` and a token
   that can read the game repositories); `--mirror` also copies the downloads into this repository's
   releases.
 - `tools/cards.mjs` - renders the link previews (`games/<slug>/card.jpg`, `assets/card.png`) and the
-  icon's PNGs with Playwright. Run it after changing a game's name, pitch or first screenshot, and
+  logo's favicon PNGs with Playwright. Run it after changing a game's name, pitch or first screenshot, and
   commit what it writes.
 - `CNAME`, `app-ads.txt` (the AdMob line Google checks), `.nojekyll` - copied as they are.
 

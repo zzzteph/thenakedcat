@@ -1,0 +1,27 @@
+{
+  "name": "Endless Hopper",
+  "tagline": "Hop across roads, rivers, railways and thin ice, as far as you can.",
+  "description": [
+    "Endless Hopper is a lane-crossing game. You hop forward row by row through a world that never ends: roads with cars and trucks, rivers with logs and lily pads, railways, thin ice and sinking stepping stones. Every new row is a point, and your best score is saved.",
+    "Some lanes are about timing, not traffic. Thin ice cracks and breaks if you stand on it for about a second, and stepping stones sink and rise again on a six-second rhythm. In Challenge you race an orange computer hopper to row 300 on the same screen. Its three levels think alike and only differ in how fast it hops."
+  ],
+  "features": [
+    "Endless run: one point per row, best score saved.",
+    "Challenge: race the computer to row 300 on Easy, Medium or Hard. Win a level to unlock the next.",
+    "Seven kinds of lane: grass, roads, rivers with logs, lily pads, railways, thin ice and sinking stones.",
+    "Traffic gets faster and closer together the farther you go.",
+    "A three-move tutorial on your first game.",
+    "Play with taps, swipes, the keyboard or a gamepad."
+  ],
+  "controls": [
+    ["Tap above the hopper", "Hop forward"],
+    ["Tap beside it", "Step left or right"],
+    ["Tap below it", "Step back"],
+    ["Swipe", "Hop that way"],
+    ["Arrow keys / WASD", "Hop"],
+    ["Gamepad D-pad", "Hop"],
+    ["Enter / gamepad A", "Press the selected menu button"]
+  ],
+  "platforms": ["web", "windows", "android"],
+  "accent": "#ffd647"
+}

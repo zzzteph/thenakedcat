@@ -4,7 +4,12 @@
     "tagline": "Small, sharp games.",
     "url": "https://thenakedcat.games",
     "repo": "zzzteph/thenakedcat",
-    "github": "https://github.com/zzzteph"
+    "github": "https://github.com/zzzteph",
+    "social": {
+      "coffee": "https://buymeacoffee.com/zzzteph",
+      "github": "https://github.com/zzzteph",
+      "x": "https://x.com/w34kp455"
+    }
   },
   "games": [
     {

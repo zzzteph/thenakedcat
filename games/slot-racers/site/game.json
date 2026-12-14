@@ -1,0 +1,26 @@
+{
+  "name": "SLOT",
+  "tagline": "Race a slot car with one trigger: squeeze for speed, ease off before the bends.",
+  "description": [
+    "SLOT is a slot-car racing game. You never steer: the car's guide blade sits in the slot, and the track takes it wherever the track goes. All you have is the trigger. Squeeze it and the car goes. Squeeze harder and it goes faster.",
+    "Every bend has a speed it can be taken at. Near the limit the car's tail swings out, and that is your only warning: there are no meters. Too fast and the car flies off the track, and the marshal puts it back where it left. Your rivals use the same single trigger, and they come off too."
+  ],
+  "features": [
+    "Four circuits: Circle, Figure 8 with its bridge, Neon Harbour and Serpent.",
+    "Five cars, each in six colours. They all drive the same.",
+    "Four lanes. The inside lane is shorter, but its bends are tighter.",
+    "Up to three rivals, on Easy, Medium or Hard.",
+    "Best lap and best race records for every track."
+  ],
+  "controls": [
+    ["Drag the red trigger", "Right for more power, left for less. Let go to brake"],
+    ["Space, Up or W", "Power: it builds the longer you hold"],
+    ["Gamepad right trigger", "Power"],
+    ["Move the mouse", "Moves the controller out of your car's way"],
+    ["Z or mouse wheel", "See the whole circuit, or ride with your car"],
+    ["Esc or P", "Pause"],
+    ["R", "Restart the race"]
+  ],
+  "platforms": ["web", "windows"],
+  "accent": "#ffd64d"
+}

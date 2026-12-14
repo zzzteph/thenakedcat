@@ -1,0 +1,49 @@
+{
+  "name": "Rope Racers",
+  "tagline": "Race top-down cars tied to the mouse by a rope: the farther the cursor, the faster you go.",
+  "description": [
+    "Rope Racers is a top-down racing game played with the mouse alone. Your car is tied to the cursor by a rope: the farther the cursor is from the car, the harder it pulls, and the direction of the pull is your steering. Bring the cursor back to the car and it brakes. Drifting, clean passes and near misses fill a boost meter, and a click fires it. Race a short sprint or a ten-lap endurance race against up to four AI rivals, or drive alone in a time trial.",
+    "Under the rope is a real car: four tyres that grip, slide and wear, suspension, weight transfer and rollovers. Hits knock off panels, burst tyres and cost the engine power, and a rival's wreck brings out a yellow flag that bunches the field. Each rival drives with its own personality, from the clean Pro to the Bully who leans on you at the edge of the road. Races earn coins to buy new cars and parts in the garage."
+  ],
+  "features": [
+    "Four circuits: the Circle, the Figure 8 with its bridge, Neon Harbour and the Serpent.",
+    "Five cars: Sport, Kart, Rally, Grand Tourer and Formula, each with its own speed, weight and rope.",
+    "Up to four AI rivals on three difficulty levels, each dealt one of six personalities.",
+    "Damage you can see: panels come off, tyres burst, and a wreck respawns you at the last checkpoint.",
+    "A garage with parts for the engine, wheels, suspension, body, rope and charge, each trading one strength for another.",
+    "Bronze, silver and gold medals for every car on every track."
+  ],
+  "controls": [
+    [
+      "Move the mouse",
+      "The rope pulls the car toward the cursor: distance is speed, direction is steering"
+    ],
+    [
+      "Cursor close to the car",
+      "No pull: the car brakes"
+    ],
+    [
+      "Left click",
+      "Fire the boost when the meter is full"
+    ],
+    [
+      "Mouse wheel",
+      "Zoom the view in or out"
+    ],
+    [
+      "F",
+      "Self-destruct a badly damaged car and respawn"
+    ],
+    [
+      "Esc",
+      "Pause"
+    ]
+  ],
+  "platforms": [
+    "web",
+    "windows",
+    "linux",
+    "macos"
+  ],
+  "accent": "#ffeb4d"
+}
