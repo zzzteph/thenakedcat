@@ -522,6 +522,29 @@ function cover(game, withIcon = true) {
   return `<figure class="image is-16by9 cover${tall ? ' cover-portrait' : ''}"${tall ? ` style="--shot:url('${shotUrl(game, shot)}')"` : ''}><img src="${shotUrl(game, shot)}" alt="${esc(shot.alt)}" loading="lazy">${icon}</figure>`;
 }
 
+// The game page's player: the game runs in a frame on its own page (16:9, or a tall 9:16 window for a
+// portrait game), started by a click and able to go full screen. Without JavaScript, Play opens the
+// game's own page.
+function player(game, info) {
+  const shot = game.shots && game.shots[0];
+  const tall = shot ? portrait(game, shot) : false;
+  const bg = shot ? ` style="--shot:url('${shotUrl(game, shot)}')"` : ` style="--accent:${game.accent}"`;
+  const poster = shot
+    ? `<img class="player-poster" src="${shotUrl(game, shot)}" alt="${esc(shot.alt)}">`
+    : `<img class="player-poster player-icon" src="${iconUrl(game)}" alt="">`;
+  return `<div class="player" id="play" data-src="${info.play}" data-shape="${tall ? 'portrait' : 'landscape'}">
+<div class="player-stage${shot ? '' : ' player-plain'}"${bg}>
+${poster}
+<a class="button is-primary is-large player-start" href="${info.play}" data-start><strong>&#9654;&nbsp; Play</strong></a>
+</div>
+<div class="player-bar buttons are-small mt-3">
+<button class="button" type="button" data-fullscreen>&#x26F6;&nbsp; Full screen</button>
+<button class="button" type="button" data-restart hidden>&#x21bb;&nbsp; Restart</button>
+<a class="button is-text" href="${info.play}" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+</div>`;
+}
+
 // One game per row: the cover on the left, the rest beside it (stacked on phones).
 function card(game, info) {
   const platforms = platformsOf(game, info);
@@ -535,7 +558,7 @@ function card(game, info) {
 <p class="title is-3 is-size-4-mobile"><a class="has-text-current" href="${page}">${esc(game.name)}</a></p>
 <p class="subtitle is-5 is-size-6-mobile has-text-grey">${esc(game.tagline)}</p>
 ${tags(platforms, ' is-rounded')}
-<div class="buttons">${info.play ? `<a class="button is-primary is-medium" href="${info.play}"><strong>Play</strong></a>` : ''}<a class="button is-medium" href="${page}">Details</a></div>
+<div class="buttons">${info.play ? `<a class="button is-primary is-medium" href="${info.play.startsWith('/') ? `${page}#play` : info.play}"><strong>Play</strong></a>` : ''}<a class="button is-medium" href="${page}">Details</a></div>
 </div>
 </div>
 </div>
@@ -600,7 +623,8 @@ function gamePage(game, info) {
   const platforms = platformsOf(game, info);
   const page = `/games/${game.slug}/`;
   const buttons = [];
-  if (info.play) buttons.push(`<a class="button is-primary is-medium" href="${info.play}"><strong>Play in your browser</strong></a>`);
+  const embed = info.play && info.play.startsWith('/');
+  if (info.play && !embed) buttons.push(`<a class="button is-primary is-medium" href="${info.play}"><strong>Play in your browser</strong></a>`);
   const downloads = [];
   for (const p of ['windows', 'linux', 'macos', 'android']) {
     const d = info.downloads[p];
@@ -649,12 +673,12 @@ function gamePage(game, info) {
 <div class="container">
 <p class="mb-4"><a class="has-text-grey" href="/#games">&larr; All games</a></p>
 <div class="columns is-variable is-6 is-vcentered">
-<div class="column is-7">${cover(game)}</div>
+<div class="column is-7">${embed ? player(game, info) : cover(game)}</div>
 <div class="column">
 <h1 class="title is-1">${esc(game.name)}</h1>
 <p class="subtitle is-5 has-text-grey">${esc(game.tagline)}</p>
 ${tags(platforms, ' is-rounded')}
-<div class="buttons">${buttons.join('')}</div>
+${buttons.length ? `<div class="buttons">${buttons.join('')}</div>` : ''}
 ${downloads.length ? `<p class="heading has-text-grey mb-2">${Object.keys(info.downloads).length ? 'Download' : 'Also on'}</p><div class="buttons">${downloads.join('')}</div>` : ''}
 ${shareButtons({ name: game.name, text: `${game.name}: ${game.tagline} Free to play in your browser.`, url: abs(page) })}
 ${info.version ? `<p class="is-size-7 has-text-grey">Version ${esc(info.version)}${info.date ? ` &middot; ${info.date}` : ''}</p>` : ''}

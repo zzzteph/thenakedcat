@@ -1,4 +1,5 @@
-// thenakedcat.games: the navbar burger, the home page's platform filter, and the Share dropdown.
+// thenakedcat.games: the navbar burger, the home page's platform filter, the Share dropdown and the
+// player on a game's page.
 (() => {
   // ---- Navbar burger (Bulma leaves it to the page).
   document.querySelectorAll('.navbar-burger').forEach((burger) => {
@@ -66,5 +67,34 @@
     });
     document.addEventListener('click', (e) => { if (!dd.contains(e.target)) set(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dd.classList.contains('is-active')) { set(false); btn.focus(); } });
+  });
+  // ---- Player: Play loads the game into a frame on the page; Full screen takes the frame full screen
+  // (where the browser can't, as on iPhone, it opens the game's own page instead). #play starts it.
+  document.querySelectorAll('.player').forEach((box) => {
+    const stage = box.querySelector('.player-stage');
+    const restart = box.querySelector('[data-restart]');
+    let frame = null;
+    function start() {
+      if (frame) return frame;
+      frame = document.createElement('iframe');
+      frame.src = box.dataset.src;
+      frame.title = document.title;
+      frame.allow = 'fullscreen; autoplay; gamepad; screen-wake-lock';
+      frame.allowFullscreen = true;
+      frame.addEventListener('load', () => frame.focus());
+      stage.append(frame);
+      box.classList.add('is-playing');
+      restart.hidden = false;
+      return frame;
+    }
+    box.querySelector('[data-start]').addEventListener('click', (e) => { e.preventDefault(); start(); });
+    restart.addEventListener('click', () => { if (frame) { frame.src = box.dataset.src; frame.focus(); } });
+    box.querySelector('[data-fullscreen]').addEventListener('click', () => {
+      const go = stage.requestFullscreen || stage.webkitRequestFullscreen;
+      if (!go || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { location.href = box.dataset.src; return; }
+      start();
+      Promise.resolve(go.call(stage)).then(() => frame.focus(), () => { location.href = box.dataset.src; });
+    });
+    if (location.hash === '#play') start();
   });
 })();

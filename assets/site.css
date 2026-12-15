@@ -61,3 +61,38 @@
 }
 .button.is-linkedin { background: #0a66c2; border-color: transparent; color: #fff; }
 .button.is-linkedin:hover { background: #004182; color: #fff; }
+
+/* The player on a game's page: a 16:9 window, or a tall 9:16 one for a portrait game, that can go
+   full screen. Before Play, the first screenshot (a portrait one over a blurred copy of itself). */
+.player-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--bulma-radius-large);
+  background: #0b1013;
+}
+.player[data-shape='portrait'] .player-stage { aspect-ratio: auto; height: min(78vh, 760px); min-height: 420px; }
+.player[data-shape='portrait'] .player-stage::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  background: var(--shot) center / cover;
+  filter: blur(20px) brightness(0.5);
+}
+.player-plain { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent, #5ec8a8) 45%, #121a20), #0b1013 75%); }
+.player-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.player[data-shape='portrait'] .player-poster, .player-poster.player-icon { object-fit: contain; }
+.player-poster.player-icon { padding: 18%; }
+.player-start.button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.player-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.player[data-shape='portrait'] .player-stage iframe { left: 50%; width: auto; max-width: 100%; aspect-ratio: 9 / 16; transform: translateX(-50%); }
+.player.is-playing .player-poster, .player.is-playing .player-start { display: none; }
+.player-stage:fullscreen { height: 100%; width: 100%; aspect-ratio: auto; border-radius: 0; }
+.player [hidden] { display: none !important; }
+#play { scroll-margin-top: 1.5rem; }
