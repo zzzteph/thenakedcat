@@ -417,8 +417,8 @@ function layout({ title, description, path: pagePath, image, imageAlt, body, hea
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="color-scheme" content="light dark">
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
@@ -481,6 +481,7 @@ ${body}
 <a class="button is-small is-text" href="/privacy/">Privacy policy</a>
 <a class="button is-small is-text" href="${esc(SITE.social.github)}">GitHub</a>
 <a class="button is-small is-text" href="${esc(SITE.social.x)}">X</a>
+<a class="button is-small is-text" href="${esc(SITE.social.group)}">Google Group</a>
 <a class="button is-small is-text" href="${esc(SITE.social.coffee)}">Buy me a coffee</a>
 </p>
 </div>
@@ -677,6 +678,7 @@ ${game.controls && game.controls.length ? `<div class="box">
 <table class="table is-fullwidth is-narrow"><tbody>${game.controls.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
 </div>` : ''}
 ${info.downloads.android ? `<div class="notification is-warning is-light is-size-7">The APK installs outside Google Play: Android will ask you to allow installs from your browser or file manager.</div>` : ''}
+<p class="mb-3">Found a bug, or have an idea for ${esc(game.name)}? Post it in the <a href="${esc(SITE.social.group)}">Google Group</a>.</p>
 <p class="is-size-7 has-text-grey">${esc(game.name)} keeps your progress on your device. See the <a href="/privacy/">privacy policy</a>.</p>
 </div>
 </div>
@@ -769,7 +771,7 @@ rmrf(TMP);
 write('index.html', homePage(games));
 for (const { game, info } of games) write(`games/${game.slug}/index.html`, gamePage(game, info));
 
-write('about/index.html', contentPage('about.html', 'About', `${SITE.name} makes small, sharp games, free to play in your browser.`, '/about/', { share: true, ld: [organization()] }));
+write('about/index.html', contentPage('about.html', 'About', `Who makes the games on ${SITE.name}, and where to send feedback.`, '/about/', { share: true, ld: [organization()] }));
 const privacy = contentPage('privacy.html', 'Privacy policy', `How ${SITE.name}'s games and website handle your information.`, '/privacy/');
 write('privacy/index.html', privacy);
 // The address the Upstream app and its Google Play listing use: the same policy.
