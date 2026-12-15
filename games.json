@@ -186,6 +186,7 @@
       ],
       "platforms": [
         "web",
+        "windows",
         "android"
       ],
       "description": [
@@ -227,6 +228,7 @@
         "repo": "zzzteph/groudworks",
         "web": "-web\\.zip$",
         "downloads": {
+          "windows": "-windows\\.zip$",
           "android": "\\.apk$"
         }
       }
