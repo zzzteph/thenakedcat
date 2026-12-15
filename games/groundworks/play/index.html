@@ -1,379 +1,220 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Groundworks - The Naked Cat</title>
-<meta name="description" content="Groundworks: a toy construction crew in a big sandbox. Pick an excavator, bulldozer, dump truck, concrete mixer or crane, drive it with an RC remote, and build the road together with the AI crew.">
-<meta name="theme-color" content="#1d2126">
-<link rel="icon" href="../icon.png" type="image/png">
-<link rel="apple-touch-icon" href="../icon.png">
-<style>
-  /* Layout: on a desktop, like Endless Hopper: a title bar, a big 4:3 game
-     screen that fills the window, and a control legend (the game lays its
-     remote out sideways on a wide screen). A Fullscreen button gives it the
-     whole monitor. On a phone or a narrow window it fills the whole screen
-     like an app; it is made for landscape, so a phone held upright is asked
-     to turn sideways (it still plays upright if you insist). */
-  :root {
-    color-scheme: dark;
-    --night: #1d2126;
-    --bezel: #33383f;
-    --edge: #0f1215;
-    --void: #0b0d10;
-    --ink: #eef0f2;
-    --muted: #a3aab2;
-    --yellow: #f2cd37;
-    --yellow-shadow: #6a5300;
-    --orange: #fe8a18;
-    --shadow: rgba(0, 0, 0, 0.5);
-    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  html {
-    height: 100%;
-    box-sizing: border-box;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  body { height: 100%; margin: 0; touch-action: manipulation; }
-  [hidden] { display: none !important; }
-  body {
-    box-sizing: border-box;
-    background: repeating-linear-gradient(135deg, #22262c 0 26px, #1d2126 26px 52px);
-    color: var(--ink);
-    font-family: var(--font);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding-block: 12px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
-    overscroll-behavior: none;
-  }
-  header, footer { width: 100%; max-width: 1100px; margin: 0 auto; }
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px 16px;
-  }
-  .title { display: flex; flex-direction: column; gap: 2px; }
-  h1 {
-    margin: 0;
-    font-weight: 800;
-    font-size: clamp(22px, 3.4vw, 32px);
-    letter-spacing: 0.06em;
-    color: var(--yellow);
-    text-shadow: 3px 3px 0 var(--yellow-shadow);
-  }
-  .spec { margin: 0; max-width: 60ch; font-size: 14px; color: var(--muted); }
-  .home { color: var(--muted); font-size: 14px; text-decoration: none; }
-  .home:hover, .home:focus-visible { color: var(--ink); text-decoration: underline; }
-  .right { display: flex; align-items: center; gap: 16px; }
-  .full {
-    flex: none;
-    padding: 8px 16px;
-    border-radius: 10px;
-    border: 2px solid var(--yellow);
-    background: #3a2f0b;
-    color: var(--ink);
-    font: 600 14px var(--font);
-    cursor: pointer;
-  }
-  .full:hover, .full:focus-visible { filter: brightness(1.2); }
-  .stage {
-    flex: 1;
-    min-height: 220px;
-    container-type: size;
-    display: grid;
-    place-items: center;
-  }
-  .screen:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
-  .screen {
-    position: relative;
-    box-sizing: border-box;
-    width: min(100cqw, 100cqh * 4 / 3);
-    max-width: 100%;
-    aspect-ratio: 4 / 3;
-    background: var(--void);
-    border: 6px solid var(--bezel);
-    border-radius: 16px;
-    box-shadow: 0 0 0 2px var(--edge), 0 18px 40px var(--shadow);
-    overflow: hidden;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-    outline: none;
-  }
-  .overlay {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 14px;
-    padding: 16px;
-    text-align: center;
-    background: var(--night);
-  }
-  .overlay img { width: 96px; height: 96px; border-radius: 20px; }
-  .load-label {
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.08em;
-    font-variant-numeric: tabular-nums;
-  }
-  .bar {
-    box-sizing: border-box;
-    width: min(240px, 60vw);
-    height: 16px;
-    padding: 2px;
-    border: 2px solid var(--ink);
-    border-radius: 4px;
-  }
-  .bar > i {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: repeating-linear-gradient(135deg, var(--yellow) 0 8px, #222 8px 16px);
-  }
-  .err { max-width: 40ch; margin: 0; font-size: 14px; line-height: 1.5; }
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 22px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  footer b { color: var(--ink); font-weight: 600; }
-  kbd {
-    font: 600 12px var(--font);
-    color: var(--ink);
-    background: var(--bezel);
-    border-radius: 4px;
-    padding: 1px 6px;
-    margin: 0 1px;
-    box-shadow: 0 2px 0 var(--edge);
-  }
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Groundworks</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
 
-  @media (pointer: coarse), (max-width: 640px) {
-    header, footer { display: none; }
-    body { display: block; padding: 0; background: var(--void); }
-    .stage { display: block; height: 100%; min-height: 0; container-type: normal; }
-    .screen {
-      width: 100%;
-      height: 100%;
-      aspect-ratio: auto;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-  }
-  .rotate {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    place-content: center;
-    justify-items: center;
-    gap: 18px;
-    padding: 24px;
-    text-align: center;
-    background: var(--night);
-  }
-  .rotate svg { width: 96px; height: 96px; animation: turn 2.4s ease-in-out infinite; }
-  @keyframes turn { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
-  .rotate p { margin: 0; font-size: 20px; font-weight: 700; }
-  .rotate button {
-    padding: 10px 18px;
-    border-radius: 12px;
-    border: 2px solid var(--muted);
-    background: transparent;
-    color: var(--muted);
-    font: 600 15px var(--font);
-  }
-  @media (pointer: coarse) and (orientation: portrait) {
-    body:not(.upright-ok) .rotate { display: grid; }
-  }
-  @media (prefers-reduced-motion: reduce) { .rotate svg { animation: none; transform: rotate(-90deg); } }
-</style>
-</head>
-<body>
-<header>
-  <div class="title">
-    <a class="home" href="../">&larr; Back</a>
-    <h1>GROUNDWORKS</h1>
-  </div>
-  <div class="right">
-    <p class="spec">A toy construction crew in a big sandbox. Pick a machine, drive it with the RC remote, and build the road together with the AI crew.</p>
-    <button class="full" id="full" type="button" hidden>Fullscreen</button>
-  </div>
-</header>
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
 
-<div class="rotate" id="rotate">
-  <svg viewBox="0 0 96 96" aria-hidden="true"><rect x="28" y="8" width="40" height="80" rx="8" fill="none" stroke="#f2cd37" stroke-width="5"/><circle cx="48" cy="78" r="3.5" fill="#f2cd37"/></svg>
-  <p>Turn your phone sideways</p>
-  <button type="button" id="upright">Play upright anyway</button>
-</div>
+#canvas {
+	display: block;
+}
 
-<main class="stage">
-  <div class="screen">
-    <canvas id="canvas" width="960" height="480" tabindex="0" aria-label="Groundworks game screen"></canvas>
-    <div class="overlay" id="overlay">
-      <img src="../icon.png" alt="">
-      <div class="load-label" id="load-label">LOADING</div>
-      <div class="bar" id="bar"><i id="bar-fill"></i></div>
-      <p class="err" id="err" hidden></p>
-    </div>
-  </div>
-</main>
+#canvas:focus {
+	outline: none;
+}
 
-<footer>
-  <span><b>Left stick</b> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>: drive</span>
-  <span><b>Right stick</b> or arrows: swing and reach</span>
-  <span><b>Red button</b> or <kbd>Space</kbd>: dig, blade, tip, pour, lift</span>
-  <span><b>Switch</b> or <kbd>Tab</kbd>: take over another machine</span>
-  <span><kbd>Q</kbd><kbd>E</kbd> or drag the view: turn the camera</span>
-  <span><kbd>H</kbd> horn &middot; wheel or pinch to zoom</span>
-</footer>
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
 
-<script src="index.js"></script>
-<script>
-(() => {
-  const GZ_BYTES = 9392887;  // index.wasm.gz
-  const canvas = document.getElementById('canvas');
-  const overlay = document.getElementById('overlay');
-  const label = document.getElementById('load-label');
-  const fill = document.getElementById('bar-fill');
-  const bar = document.getElementById('bar');
-  const errBox = document.getElementById('err');
-  const mb = (n) => (n / 1048576).toFixed(1);
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
 
-  function fail(msg) {
-    label.textContent = "COULDN'T START";
-    bar.hidden = true;
-    errBox.textContent = msg;
-    errBox.hidden = false;
-  }
+#status {
+	background-color: #1d2126;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
 
-  // The engine (index.wasm, ~36 MB) is stored gzipped as index.wasm.gz
-  // (~9 MB). When Godot asks for index.wasm, download the compressed file
-  // (with progress) and hand back the unpacked stream.
-  const realFetch = window.fetch.bind(window);
-  window.fetch = function (input, init) {
-    const url = typeof input === 'string' ? input : (input && input.url) || '';
-    if (!/index\.wasm($|\?)/.test(url)) return realFetch(input, init);
-    return realFetch(url.replace('index.wasm', 'index.wasm.gz'), init).then(async (res) => {
-      if (!res.ok) throw new Error(res.status + ' loading the game engine');
-      const reader = res.body.getReader();
-      const chunks = [];
-      let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        got += value.length;
-        fill.style.width = Math.min(100, (got / GZ_BYTES) * 100) + '%';
-        label.textContent = `LOADING ${mb(got)} / ${mb(GZ_BYTES)} MB`;
-      }
-      label.textContent = 'UNPACKING';
-      const blob = new Blob(chunks);
-      const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
-      const isGzip = head[0] === 0x1f && head[1] === 0x8b;  // (unless the server already unpacked it)
-      const body = isGzip ? blob.stream().pipeThrough(new DecompressionStream('gzip')) : blob.stream();
-      return new Response(body, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
-    });
-  };
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
 
-  // The engine draws at the canvas's own pixel size: keep it matched to the
-  // box it sits in at the screen's real pixel density.
-  const screenBox = document.querySelector('.screen');
-  function fitCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const w = Math.max(64, Math.round(screenBox.clientWidth * dpr));
-    const h = Math.max(64, Math.round(screenBox.clientHeight * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-  }
-  fitCanvas();
-  if ('ResizeObserver' in window) new ResizeObserver(fitCanvas).observe(screenBox);
-  window.addEventListener('resize', fitCanvas);
+#status-splash.show-image--false {
+	display: none;
+}
 
-  // Fullscreen: the game box only, so it takes the whole monitor.
-  const fullBtn = document.getElementById('full');
-  if (screenBox.requestFullscreen) {
-    fullBtn.hidden = false;
-    fullBtn.addEventListener('click', () => {
-      screenBox.requestFullscreen().then(() => canvas.focus(), () => {});
-    });
-  }
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
 
-  // Phones: the game is made for landscape. Held upright, the page asks you to
-  // turn the phone (or play upright anyway). The first tap goes fullscreen
-  // and, where the browser allows it, locks the screen sideways.
-  document.getElementById('upright').addEventListener('click', () => {
-    document.body.classList.add('upright-ok');
-  });
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  if (coarse && screenBox.requestFullscreen) {
-    const goFull = () => {
-      if (document.fullscreenElement || document.body.classList.contains('upright-ok')) return;
-      screenBox.requestFullscreen().then(() => {
-        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
-      }, () => {});
-    };
-    window.addEventListener('pointerup', goFull, { once: true, passive: true });
-  }
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
 
-  // Arrow keys, Space and Tab go to the game even before it has been clicked.
-  let started = false;
-  window.addEventListener('keydown', (e) => {
-    if (started && document.activeElement !== canvas &&
-        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key)) {
-      e.preventDefault();
-      canvas.focus();
-    }
-  });
+#status-progress, #status-notice {
+	display: none;
+}
 
-  if (typeof Engine === 'undefined') {
-    fail('The game files did not load. Reload the page to try again.');
-    return;
-  }
-  const missing = Engine.getMissingFeatures({ threads: false });
-  if (!('DecompressionStream' in window)) missing.push('DecompressionStream');
-  if (missing.length) {
-    fail('This browser is missing ' + missing.join(', ') + '. Try a recent Chrome, Edge, Firefox or Safari.');
-    return;
-  }
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
 
-  const engine = new Engine({
-    args: [],
-    canvas: canvas,
-    canvasResizePolicy: 0,
-    executable: 'index',
-    fileSizes: { 'index.pck': 396964, 'index.wasm': 37686550 },
-    focusCanvas: true,
-    gdextensionLibs: [],
-    ensureCrossOriginIsolationHeaders: false,
-    experimentalVK: false,
-    emscriptenPoolSize: 8,
-    godotPoolSize: 4,
-  });
-  engine.startGame({}).then(() => {
-    started = true;
-    overlay.hidden = true;
-    canvas.focus();
-  }, (err) => {
-    fail('The game failed to load (' + ((err && err.message) || err) + '). Reload the page to try again.');
-  });
-})();
-</script>
-</body>
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--false use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":717176,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
 </html>
+

@@ -1,0 +1,35 @@
+{
+  "name": "NET-WORK",
+  "tagline": "Take over a city's network host by host with cards you make, and hold the majority.",
+  "description": [
+    "NET-WORK is a real-time strategy game played on a city network. You start with one main node, capture hosts with cards such as Recon, Credential breach and Phishing, and build in their slots. Your workers carry Intel, Crypto, Credentials and Research along the links back to the main node. Up to three rival botnets do the same. Hold 51% of the city's hosts for 51 seconds, or be the last network standing, to win.",
+    "Cards are not dealt: a workshop makes each copy from your resources, and research unlocks new blueprints such as DDoS, Worm and 0day. Buildings and research take their materials as the work goes on, not up front. A scouted attack gets through half the time, an unscouted one a quarter. Firewalls hold defence cards that fire on their own when the host is hit."
+  ],
+  "features": [
+    "Learn: 5 short lessons that teach the game one step at a time",
+    "Skirmish against 1 to 3 AI rivals on Small, Medium or Big maps, with an optional seed",
+    "15 cards: 10 attack and 5 defence, 10 of them unlocked through research",
+    "6 buildings: 4 producers, the Bot station for workers and the Firewall with 3 card sockets",
+    "4 resources, each delivered by your workers along the network",
+    "An Economy view that names what is about to run out and offers the fix"
+  ],
+  "controls": [
+    ["Left click", "Select a host, or play the selected card on it"],
+    ["Drag a card onto a host", "Play the card there"],
+    ["Right click a card", "Queue another copy in the workshop"],
+    ["Drag the empty map", "Pan"],
+    ["Mouse wheel", "Zoom"],
+    ["Shift + drag", "Select several hosts"],
+    ["1-9", "Pick the card in that place in your hand"],
+    ["Space", "Pause"],
+    ["C", "Open or close the card drawer"],
+    ["R", "Research tree"],
+    ["E", "Economy view"],
+    ["H", "Logs"],
+    ["F", "Follow the worker under the mouse"],
+    ["0", "Fit the whole map in view"],
+    ["Esc", "Clear the selection, or open the menu"]
+  ],
+  "platforms": ["web", "windows"],
+  "accent": "#73ffeb"
+}

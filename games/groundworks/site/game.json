@@ -1,0 +1,52 @@
+{
+  "name": "Groundworks",
+  "tagline": "Drive one toy RC construction machine while an AI crew helps you build a road.",
+  "description": [
+    "Groundworks is a construction site in a big sandbox. You pick one of five toy machines and drive it with an on-screen RC transmitter, and the AI drives the rest. Together the crew cuts through a hill, fills a dry creek, pours concrete and sets slabs until the road runs from gate to gate.",
+    "The ground behaves like real material. Sand and gravel slide until they settle, the excavator's scoop drops clods where you tip it, and a machine cannot drive over a heap that is too steep for it. You can jump into another machine at any time, and the AI carries on with the one you left."
+  ],
+  "features": [
+    "Five machines: excavator, bulldozer, dump truck, concrete mixer and crane",
+    "Pick your machine with one tap; the AI drives the other four",
+    "Switch to any machine at any time",
+    "Sand and gravel slide, pile up and block the way",
+    "On-screen RC transmitter with two sticks, made for phones in landscape",
+    "Turn the camera around the site and zoom in or out"
+  ],
+  "controls": [
+    [
+      "Left stick or W A S D",
+      "Drive"
+    ],
+    [
+      "Right stick or arrow keys",
+      "Swing and reach the arm or boom"
+    ],
+    [
+      "Red button or Space",
+      "Dig, set the blade, tip, pour or lift"
+    ],
+    [
+      "Switch or Tab",
+      "Take over another machine"
+    ],
+    [
+      "Drag the view, or Q / E",
+      "Turn the camera"
+    ],
+    [
+      "Pinch, mouse wheel or + / -",
+      "Zoom"
+    ],
+    [
+      "Horn or H",
+      "Sound the horn"
+    ]
+  ],
+  "platforms": [
+    "web",
+    "windows",
+    "android"
+  ],
+  "accent": "#f7bf26"
+}

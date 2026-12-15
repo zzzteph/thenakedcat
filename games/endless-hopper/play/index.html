@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <!--
 	Web page for the Godot web export (Project > Export > Web uses it via
-	html/custom_html_shell). It is Godot's default full-window page plus three
-	battery savers, described in README.md (Performance and battery):
-	frame pacing (window.ehSetFps), a lean WebGL canvas, and a drawing
-	resolution of at most 2x the CSS pixel size.
+	html/custom_html_shell). It is Godot's default full-window page with:
+	- a loading screen in the game's own style instead of Godot's logo: lanes
+	  scroll toward you a row at a time with traffic, logs and a train, and
+	  the hopper hops along the progress bar (see README.md, Loading screen);
+	- three battery savers, described in README.md (Performance and battery):
+	  frame pacing (window.ehSetFps), a lean WebGL canvas, and a drawing
+	  resolution of at most 2x the CSS pixel size.
 -->
 <html lang="en">
 	<head>
@@ -21,7 +24,7 @@ html, body, #canvas {
 
 body {
 	color: white;
-	background-color: black;
+	background-color: #5c708f;
 	overflow: hidden;
 	touch-action: none;
 }
@@ -39,57 +42,537 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
+/* ---- Loading screen ------------------------------------------------------
+   Shown straight away (it needs no download), until the game is running.
+   Everything moves with CSS transforms only, so the browser animates it
+   without repainting. --u is one lane's size on the ground, set by script. */
+
+#status {
+	--u: 60px;
+	--hop: 0.6s;
+	--ink: #0f0d1f;
+	--yellow: #ffd647;
+	--pale: #d9e6ff;
+	position: fixed;
+	inset: 0;
+	z-index: 1;
+	overflow: hidden;
+	background: #5c708f;
+	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	transition: opacity 0.5s ease;
+}
+
+#status.eh-done {
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* The ground: a plane tilted away from you, like the game's camera. */
+#eh-scene {
+	position: absolute;
+	inset: 0;
+	perspective: calc(var(--u) * 11);
+	perspective-origin: 50% 0%;
+	overflow: hidden;
+}
+
+#eh-plane {
+	position: absolute;
+	left: 50%;
+	bottom: calc(var(--u) * -4);
+	width: calc(var(--u) * var(--wide, 54));
+	height: calc(var(--u) * var(--rows, 24));
+	transform: translateX(-50%) rotateX(56deg);
+	transform-origin: 50% 100%;
+	overflow: hidden;
+}
+
+/* Darker outside the 9 columns you can play in, as in the game. */
+#eh-plane::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to right,
+		rgba(10, 14, 30, 0.34) calc(50% - var(--u) * 4.5),
+		transparent calc(50% - var(--u) * 4.5) calc(50% + var(--u) * 4.5),
+		rgba(10, 14, 30, 0.34) calc(50% + var(--u) * 4.5));
+}
+
+#eh-scroll {
 	position: absolute;
 	left: 0;
 	right: 0;
+	bottom: 0;
+	animation: eh-scroll calc(var(--hop) * var(--rows, 24)) infinite;
 }
 
-#status, #status-splash {
+.eh-row {
+	position: relative;
+	height: var(--u);
+}
+
+.eh-move, .eh-fill {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 100%;
+}
+
+.eh-move {
+	width: 200%;
+	animation: eh-left linear infinite;
+}
+
+.eh-move.eh-r {
+	animation-name: eh-right;
+}
+
+.eh-fill {
+	width: 100%;
+}
+
+.eh-row > *, .eh-move > *, .eh-fill > * {
+	position: absolute;
+}
+
+@keyframes eh-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes eh-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+/* Grass, a step higher than roads and water: its front edge shows. */
+.eh-grass { background: #6bb345; }
+.eh-grass.eh-alt { background: #63a940; }
+.eh-grass::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 14%;
+	background: #4f3a26;
+}
+
+.eh-tree {
+	width: calc(var(--u) * 0.86);
+	height: calc(var(--u) * 0.86);
+	top: 4%;
+	clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+	background: radial-gradient(circle at 46% 40%, #49a95c 0 16%, #2f8048 17% 44%, #1f5e36 45%);
+}
+
+.eh-bush {
+	width: calc(var(--u) * 0.7);
+	height: calc(var(--u) * 0.62);
+	top: 14%;
+	border-radius: 45%;
+	background: radial-gradient(circle at 40% 35%, #6cc04a 0 20%, #4f9a35 21% 60%, #3c7a2a 61%);
+}
+
+.eh-rock {
+	width: calc(var(--u) * 0.56);
+	height: calc(var(--u) * 0.46);
+	top: 22%;
+	clip-path: polygon(20% 0, 80% 6%, 100% 55%, 78% 100%, 14% 94%, 0 40%);
+	background: linear-gradient(160deg, #8d8d97 0 45%, #6b6b74 46%);
+}
+
+.eh-flower {
+	width: calc(var(--u) * 0.09);
+	height: calc(var(--u) * 0.09);
+}
+
+/* Road: asphalt, dashed lines between neighbouring road lanes. */
+.eh-road { background: #55555e; }
+.eh-road.eh-dash::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -3%;
+	height: 6%;
+	background: repeating-linear-gradient(to right, #efedd0 0 calc(var(--u) * 0.45), transparent calc(var(--u) * 0.45) var(--u));
+	background-position: calc(var(--u) * 0.27) 0;
+}
+
+.eh-car, .eh-truck {
+	top: 20%;
+	height: 60%;
+	border-radius: calc(var(--u) * 0.12);
+	box-shadow: 0 calc(var(--u) * 0.08) 0 rgba(0, 0, 0, 0.28);
+}
+
+.eh-car {
+	width: calc(var(--u) * 1.14);
+	background:
+		linear-gradient(transparent 0 16%, var(--c2) 16% 84%, transparent 84%) 30% 0 / 52% 100% no-repeat,
+		linear-gradient(to right, var(--c) 0 20%, #3a4668 20% 30%, var(--c) 30% 76%, #3a4668 76% 84%, var(--c) 84%);
+}
+
+.eh-truck {
+	width: calc(var(--u) * 2.1);
+	background: linear-gradient(to right, var(--c) 0 66%, #38383e 66% 69%, var(--cab) 69% 74%, #3a4668 74% 82%, var(--cab) 82%);
+}
+
+/* Headlights at the front (right side; left-going lanes are mirrored). */
+.eh-car::after, .eh-truck::after {
+	content: '';
+	position: absolute;
+	right: -2%;
+	top: 12%;
+	bottom: 12%;
+	width: 5%;
+	background: linear-gradient(#fff3a0 0 25%, transparent 25% 75%, #fff3a0 75%);
+}
+
+.eh-flip { transform: scaleX(-1); }
+
+/* River: water with drifting ripples, logs, lily pads, sinking stones. */
+.eh-water {
+	background-color: #3375cc;
+	background-image:
+		linear-gradient(to right, transparent 0 40%, rgba(160, 205, 248, 0.55) 40% 52%, transparent 52%),
+		linear-gradient(to right, transparent 0 70%, rgba(160, 205, 248, 0.45) 70% 80%, transparent 80%);
+	background-size: calc(var(--u) * 1.6) 18%, calc(var(--u) * 2.3) 18%;
+	background-position: 0 28%, calc(var(--u) * 0.7) 74%;
+	background-repeat: repeat-x;
+	box-shadow: inset 0 calc(var(--u) * 0.1) 0 rgba(10, 30, 70, 0.35);
+}
+
+.eh-log {
+	top: 18%;
+	height: 64%;
+	width: calc(var(--u) * var(--len));
+	border-radius: calc(var(--u) * 0.18);
+	background:
+		linear-gradient(to right, #dbb375 0 calc(var(--u) * 0.13), transparent calc(var(--u) * 0.13) calc(100% - var(--u) * 0.13), #dbb375 calc(100% - var(--u) * 0.13)),
+		linear-gradient(#a8703f 0 28%, #8c5a33 28% 72%, #6e4426 72%);
+	box-shadow: 0 calc(var(--u) * 0.07) 0 rgba(10, 30, 70, 0.4);
+}
+
+.eh-pad {
+	width: calc(var(--u) * 0.74);
+	height: calc(var(--u) * 0.66);
+	top: 17%;
+	border-radius: 50%;
+	background: conic-gradient(from 110deg, transparent 0 22deg, #3f8f35 22deg);
+	box-shadow: inset 0 0 0 calc(var(--u) * 0.06) #52a844;
+}
+
+.eh-stone {
+	width: calc(var(--u) * 0.7);
+	height: calc(var(--u) * 0.62);
+	top: 19%;
+	border-radius: 38%;
+	background: radial-gradient(circle at 40% 35%, #a9a9b2 0 28%, #8f8f99 29% 62%, #74747e 63%);
+	animation: eh-sink 6s infinite;
+}
+
+@keyframes eh-sink {
+	0%, 58% { transform: scale(1); opacity: 1; }
+	62% { transform: scale(1) rotate(4deg); }
+	66% { transform: scale(1) rotate(-4deg); }
+	71% { transform: scale(0.95); opacity: 1; }
+	78%, 88% { transform: scale(0.3); opacity: 0; }
+	100% { transform: scale(1); opacity: 1; }
+}
+
+/* Railway: gravel, sleepers, two rails, lamps, and now and then a train. */
+.eh-rail {
+	background:
+		linear-gradient(transparent 0 24%, #b8bcc4 24% 31%, transparent 31% 69%, #b8bcc4 69% 76%, transparent 76%),
+		repeating-linear-gradient(to right, #5a3f2a 0 calc(var(--u) * 0.16), transparent calc(var(--u) * 0.16) calc(var(--u) * 0.5)),
+		#74665b;
+}
+
+.eh-train {
+	left: 0;
+	top: 8%;
+	height: 84%;
+	width: calc(var(--u) * 16);
+	border-radius: calc(var(--u) * 0.14);
+	background:
+		repeating-linear-gradient(to right, transparent 0 calc(var(--u) * 3.86), #1d1d22 calc(var(--u) * 3.86) calc(var(--u) * 4)),
+		linear-gradient(transparent 0 40%, #f9d140 40% 52%, transparent 52%),
+		repeating-linear-gradient(to right, #9ea6b2 0 calc(var(--u) * 4), #4d72b3 calc(var(--u) * 4) calc(var(--u) * 8));
+	box-shadow: 0 calc(var(--u) * 0.09) 0 rgba(0, 0, 0, 0.35);
+	transform: translateX(-100%);
+	animation: eh-train 7s linear infinite;
+}
+
+.eh-train::after {
+	content: '';
+	position: absolute;
+	right: 0;
 	top: 0;
 	bottom: 0;
+	width: calc(var(--u) * 1.4);
+	border-radius: 0 calc(var(--u) * 0.4) calc(var(--u) * 0.4) 0;
+	background: linear-gradient(to right, #cc3329 0 55%, #2b3552 55% 75%, #cc3329 75%);
 }
 
-#status {
-	background-color: #242424;
+@keyframes eh-train {
+	0%, 74% { transform: translateX(-100%); }
+	100% { transform: translateX(calc(var(--u) * var(--wide, 54))); }
+}
+
+.eh-lamp {
+	top: 34%;
+	width: calc(var(--u) * 0.3);
+	height: calc(var(--u) * 0.3);
+	border-radius: 50%;
+	background: #ff2e1f;
+	box-shadow: 0 0 calc(var(--u) * 0.3) #ff2e1f;
+	opacity: 0.18;
+	animation: eh-lamp 7s step-end infinite;
+}
+
+@keyframes eh-lamp {
+	0% { opacity: 0.18; }
+	60% { opacity: 1; } 64% { opacity: 0.18; }
+	68% { opacity: 1; } 72% { opacity: 0.18; }
+	76% { opacity: 1; } 80% { opacity: 0.18; }
+	84% { opacity: 1; } 88% { opacity: 0.18; }
+	92% { opacity: 1; } 96% { opacity: 0.18; }
+}
+
+/* Thin ice. */
+.eh-ice {
+	background:
+		linear-gradient(115deg, transparent 0 46%, rgba(255, 255, 255, 0.75) 46% 48%, transparent 48%) 0 0 / calc(var(--u) * 2.2) 100%,
+		linear-gradient(70deg, transparent 0 60%, rgba(150, 180, 220, 0.8) 60% 62%, transparent 62%) calc(var(--u) * 0.9) 0 / calc(var(--u) * 3.1) 100%,
+		#b2cdea;
+}
+
+/* Fog toward the horizon, and a soft shade behind the text. */
+#eh-fog {
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(ellipse 70% 46% at 50% 54%, rgba(15, 13, 31, 0.42), transparent 100%),
+		linear-gradient(#5c708f 0 16%, rgba(92, 112, 143, 0.75) 30%, rgba(92, 112, 143, 0) 56%);
+}
+
+/* Title, hopper, progress bar and tips. */
+#eh-front {
+	--s: min(1.6vmin, 0.95vmax, 11px);
+	position: absolute;
+	inset: 0;
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
 	align-items: center;
-	visibility: hidden;
+	justify-content: center;
+	gap: calc(var(--s) * 2.6);
+	padding: 0 4vw 6vh;
+	text-align: center;
 }
 
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+#eh-title {
+	margin: 0;
+	font-size: calc(var(--s) * 7.4);
+	font-weight: 900;
+	line-height: 0.92;
+	letter-spacing: 0.02em;
+	color: var(--yellow);
+	text-shadow:
+		0.05em 0 0 var(--ink), -0.05em 0 0 var(--ink), 0 0.05em 0 var(--ink), 0 -0.05em 0 var(--ink),
+		0.035em 0.035em 0 var(--ink), -0.035em 0.035em 0 var(--ink), 0.035em -0.035em 0 var(--ink), -0.035em -0.035em 0 var(--ink),
+		0 0.11em 0 var(--ink), 0.04em 0.1em 0 var(--ink), -0.04em 0.1em 0 var(--ink),
+		0 0.2em 0.25em rgba(0, 0, 0, 0.35);
+	animation: eh-float 3.2s ease-in-out infinite;
 }
 
-#status-splash.show-image--false {
-	display: none;
+@keyframes eh-float {
+	0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+	50% { transform: translateY(calc(var(--s) * -0.8)) rotate(1.2deg); }
 }
 
-#status-splash.fullsize--true {
+#eh-loader {
+	width: min(78vw, calc(var(--s) * 40));
+	margin-top: calc(var(--s) * 3);
+}
+
+/* The hopper rides the end of the bar: --p is 0 to 1. */
+#eh-runner {
+	--p: 0;
+	height: calc(var(--s) * 7.4);
+	transform: translateX(calc(var(--p) * 100%));
+	transition: transform 0.35s ease-out;
+}
+
+#eh-hopper {
+	position: relative;
+	left: calc(var(--s) * -3.6);
+	width: calc(var(--s) * 7.2);
 	height: 100%;
-	width: 100%;
-	object-fit: contain;
+	font-size: calc(var(--s) * 7.2);
 }
 
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
+.eh-shadow {
+	position: absolute;
+	left: 8%;
+	right: 8%;
+	bottom: -0.05em;
+	height: 0.14em;
+	border-radius: 50%;
+	background: rgba(15, 13, 31, 0.45);
+	animation: eh-shadow var(--hop) infinite;
 }
 
-#status-progress, #status-notice {
-	display: none;
+.eh-body {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 1em;
+	transform-origin: 50% 100%;
+	animation: eh-hop var(--hop) infinite;
 }
 
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+.eh-body > i {
+	position: absolute;
+	display: block;
+}
+
+/* Front view of the game's hopper: green block, white eyes on top, dark
+   feet, a pale belly, pink cheeks. */
+.eh-skin {
+	left: 0.1em;
+	right: 0.1em;
+	bottom: 0.08em;
+	height: 0.5em;
+	border-radius: 0.06em;
+	background: linear-gradient(#73d95d 0 12%, #61cc4d 12% 70%, #f7eb9e 70% 84%, #4f9a35 84%);
+	box-shadow: 0 0 0 0.03em var(--ink);
+}
+
+.eh-foot {
+	bottom: 0;
+	width: 0.22em;
+	height: 0.16em;
+	border-radius: 0.03em;
+	background: #3d8f33;
+	box-shadow: 0 0 0 0.03em var(--ink);
+}
+.eh-foot.eh-l { left: 0.04em; }
+.eh-foot.eh-r { right: 0.04em; }
+
+.eh-eye {
+	bottom: 0.52em;
+	width: 0.28em;
+	height: 0.28em;
+	border-radius: 0.04em;
+	background: #fff;
+	box-shadow: 0 0 0 0.03em var(--ink);
+}
+.eh-eye.eh-l { left: 0.17em; }
+.eh-eye.eh-r { right: 0.17em; }
+.eh-eye::after {
+	content: '';
+	position: absolute;
+	left: 0.08em;
+	top: 0.06em;
+	width: 0.12em;
+	height: 0.15em;
+	background: #111;
+	animation: eh-blink 4.2s infinite;
+}
+
+.eh-cheek {
+	bottom: 0.3em;
+	width: 0.1em;
+	height: 0.06em;
+	background: #ff8f99;
+}
+.eh-cheek.eh-l { left: 0.2em; }
+.eh-cheek.eh-r { right: 0.2em; }
+
+.eh-mouth {
+	left: 0.36em;
+	right: 0.36em;
+	bottom: 0.3em;
+	height: 0.04em;
+	background: #73202a;
+}
+
+@keyframes eh-hop {
+	0% { transform: translateY(0) scale(1.12, 0.84); }
+	10% { transform: translateY(-0.12em) scale(0.92, 1.1); }
+	27% { transform: translateY(-0.42em) scale(1); }
+	44% { transform: translateY(0) scale(1.1, 0.88); }
+	56%, 100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes eh-shadow {
+	0%, 56%, 100% { transform: scale(1); opacity: 1; }
+	27% { transform: scale(0.6); opacity: 0.5; }
+}
+
+@keyframes eh-blink {
+	0%, 92%, 100% { transform: scaleY(1); }
+	95% { transform: scaleY(0.1); }
+}
+
+#eh-bar {
+	position: relative;
+	height: calc(var(--s) * 2);
+	border-radius: calc(var(--s) * 1.2);
+	background: rgba(15, 13, 31, 0.6);
+	box-shadow: 0 0 0 calc(var(--s) * 0.35) var(--ink), 0 calc(var(--s) * 0.6) 0 calc(var(--s) * 0.35) rgba(15, 13, 31, 0.5);
+	overflow: hidden;
+}
+
+#eh-fill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: calc(var(--p, 0) * 100%);
+	border-radius: inherit;
+	background:
+		linear-gradient(rgba(255, 255, 255, 0.45) 0 30%, transparent 30% 72%, rgba(150, 80, 0, 0.25) 72%),
+		repeating-linear-gradient(-45deg, #ffd647 0 calc(var(--s) * 1.2), #ffc61e calc(var(--s) * 1.2) calc(var(--s) * 2.4));
+	transition: width 0.35s ease-out;
+}
+
+/* Size of the download not known (no Content-Length): a block slides. */
+#status.eh-unknown #eh-fill {
+	width: 30%;
+	animation: eh-slide 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes eh-slide { from { left: 0; } to { left: 70%; } }
+
+#eh-label {
+	margin-top: calc(var(--s) * 2);
+	font-size: calc(var(--s) * 1.9);
+	font-weight: 800;
+	letter-spacing: 0.14em;
+	color: var(--pale);
+	text-shadow: 0 0.12em 0 var(--ink), 0.08em 0 0 var(--ink), -0.08em 0 0 var(--ink), 0 -0.08em 0 var(--ink);
+}
+
+#eh-tip {
+	min-height: 2.6em;
+	max-width: calc(var(--s) * 44);
+	font-size: calc(var(--s) * 1.65);
+	font-weight: 600;
+	line-height: 1.3;
+	color: #fff;
+	text-shadow: 0 0.1em 0 var(--ink), 0.06em 0 0 var(--ink), -0.06em 0 0 var(--ink), 0 -0.06em 0 var(--ink);
+	transition: opacity 0.4s ease;
+}
+
+#eh-tip.eh-out {
+	opacity: 0;
 }
 
 #status-notice {
+	display: none;
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 12%;
 	background-color: #5b3943;
 	border-radius: 0.5rem;
 	border: 1px solid #9b3943;
@@ -101,6 +584,20 @@ body {
 	padding: 1rem;
 	text-align: center;
 	z-index: 1;
+}
+
+#status.eh-notice #status-notice {
+	display: block;
+}
+
+#status.eh-notice #eh-loader, #status.eh-notice #eh-tip {
+	visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#status * {
+		animation: none !important;
+	}
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -117,11 +614,219 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
+			<div id="eh-scene" aria-hidden="true">
+				<div id="eh-plane"><div id="eh-scroll"></div></div>
+			</div>
+			<div id="eh-fog"></div>
+			<div id="eh-front">
+				<h1 id="eh-title">ENDLESS<br>HOPPER</h1>
+				<div id="eh-loader">
+					<div id="eh-runner">
+						<div id="eh-hopper" aria-hidden="true">
+							<div class="eh-shadow"></div>
+							<div class="eh-body">
+								<i class="eh-foot eh-l"></i><i class="eh-foot eh-r"></i>
+								<i class="eh-skin"></i>
+								<i class="eh-eye eh-l"></i><i class="eh-eye eh-r"></i>
+								<i class="eh-cheek eh-l"></i><i class="eh-cheek eh-r"></i>
+								<i class="eh-mouth"></i>
+							</div>
+						</div>
+					</div>
+					<div id="eh-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="eh-fill"></div></div>
+					<div id="eh-label">LOADING</div>
+				</div>
+				<div id="eh-tip"></div>
+			</div>
 			<div id="status-notice"></div>
 		</div>
 
+		<script>
+// The loading screen's ground: a loop of lanes (built once, then moved by
+// CSS only), its size, and the tips under the bar.
+(function () {
+	const status = document.getElementById('status');
+	const scroll = document.getElementById('eh-scroll');
+	const ROWS = ['grass', 'road', 'road', 'grass', 'river', 'river', 'pads', 'grass', 'rail',
+		'grass', 'ice', 'grass', 'road', 'road', 'road', 'grass', 'stones', 'grass', 'road',
+		'grass', 'rail', 'grass', 'river', 'river'];
+	const WIDE = 54; // tiles across the ground (the middle 9 are the playfield): enough
+	// to reach the sides of any screen up to 21 lanes wide, which --u ensures
+	const CARS = [['#db3833', '#e8605a'], ['#3870db', '#5e8ce6'], ['#f5c738', '#f8d76a'],
+		['#ebebe0', '#ffffff'], ['#33b3a3', '#5cc6b8'], ['#f58529', '#f8a25e'], ['#944fc2', '#ab72d1']];
+	const CARGO = ['#e6e6db', '#b3b8bf', '#8c6b4d'];
+	const FLOWERS = ['#fffff2', '#ffd940', '#bf80f2', '#ff8099'];
+
+	// Fixed seed: the same world every time (and in the splash image).
+	let seed = 7;
+	function rnd() {
+		seed = (seed + 0x6d2b79f5) | 0;
+		let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	}
+	const pick = (list) => list[Math.floor(rnd() * list.length)];
+
+	function el(cls, x, style) {
+		const e = document.createElement('div');
+		e.className = cls;
+		if (x !== undefined) e.style.left = x;
+		if (style) e.style.cssText += style;
+		return e;
+	}
+
+	// Things moving along a lane: placed once in the first half of a strip
+	// twice the lane's width and again in the second half, so sliding the
+	// strip by half its width loops without a seam.
+	function mover(row, right, tilesPerSec, items) {
+		const m = el('eh-move' + (right ? ' eh-r' : ''));
+		m.style.animationDuration = (WIDE / tilesPerSec).toFixed(2) + 's';
+		for (const half of [0, 50]) {
+			for (const [x, cls, style] of items) {
+				const e = el(cls + (right ? '' : ' eh-flip'), (half + x / WIDE * 50) + '%', style);
+				m.appendChild(e);
+			}
+		}
+		row.appendChild(m);
+	}
+
+	// Items from left to right with gaps; none crosses the strip's end.
+	function spaced(gapMin, gapMax, lenOf, make) {
+		const items = [];
+		let x = rnd() * gapMax;
+		for (;;) {
+			const len = lenOf();
+			if (x + len > WIDE - 0.5) break;
+			items.push(make(x, len));
+			x += len + gapMin + rnd() * (gapMax - gapMin);
+		}
+		return items;
+	}
+
+	function scenery(row) {
+		const f = el('eh-fill');
+		for (let c = 0; c < WIDE; c++) {
+			const inside = Math.abs(c + 0.5 - WIDE / 2) < 4.5;
+			const r = rnd();
+			const x = (c / WIDE * 100) + '%';
+			if (r < (inside ? 0.12 : 0.42)) {
+				f.appendChild(el(rnd() < 0.7 ? 'eh-tree' : 'eh-bush', x, 'margin-left:calc(var(--u)*0.07)'));
+			} else if (r < (inside ? 0.18 : 0.5)) {
+				f.appendChild(el('eh-rock', x, 'margin-left:calc(var(--u)*0.2)'));
+			} else if (r < 0.7) {
+				f.appendChild(el('eh-flower', x, 'margin-left:calc(var(--u)*' + (rnd() * 0.8).toFixed(2) +
+					');top:' + (15 + rnd() * 60).toFixed(0) + '%;background:' + pick(FLOWERS)));
+			}
+		}
+		row.appendChild(f);
+	}
+
+	function lane(kind, i) {
+		const row = el('eh-row');
+		let right = i % 2 === 0;
+		if (kind === 'grass') {
+			row.classList.add('eh-grass');
+			if (i % 2) row.classList.add('eh-alt');
+			scenery(row);
+		} else if (kind === 'road') {
+			row.classList.add('eh-road');
+			if (ROWS[i - 1] === 'road') row.classList.add('eh-dash');
+			mover(row, right, 1.6 + rnd() * 1.6, spaced(3, 8, () => (rnd() < 0.25 ? 2.1 : 1.14), (x, len) => {
+				const [c, c2] = pick(CARS);
+				return len > 2 ? [x, 'eh-truck', '--c:' + pick(CARGO) + ';--cab:' + c]
+					: [x, 'eh-car', '--c:' + c + ';--c2:' + c2];
+			}));
+		} else if (kind === 'river') {
+			row.classList.add('eh-water');
+			mover(row, right, 0.9 + rnd() * 0.7, spaced(1.2, 3, () => 2 + Math.floor(rnd() * 3),
+				(x, len) => [x, 'eh-log', '--len:' + (len - 0.1)]));
+		} else if (kind === 'pads' || kind === 'stones') {
+			row.classList.add('eh-water');
+			const f = el('eh-fill');
+			for (let c = 0; c < WIDE; c++) {
+				if (rnd() < (kind === 'pads' ? 0.45 : 0.72)) {
+					const delay = kind === 'stones' ? 'animation-delay:-' + (rnd() < 0.5 ? 0 : 3) + 's;' : '';
+					f.appendChild(el('eh-' + (kind === 'pads' ? 'pad' : 'stone'), (c / WIDE * 100) + '%',
+						delay + 'margin-left:calc(var(--u)*0.14)'));
+				}
+			}
+			row.appendChild(f);
+		} else if (kind === 'rail') {
+			row.classList.add('eh-rail');
+			for (const s of [-1, 1]) {
+				row.appendChild(el('eh-lamp', 'calc(50% + var(--u) * ' + (s * 4.9 - 0.15) + ')'));
+			}
+			row.appendChild(el('eh-train'));
+		} else if (kind === 'ice') {
+			row.classList.add('eh-ice');
+		}
+		return row;
+	}
+
+	// Two copies of the loop, one above the other. The ground hops one lane
+	// toward you per hop of the hopper; after a whole loop the upper copy
+	// is exactly where the lower one started.
+	const n = ROWS.length;
+	status.style.setProperty('--rows', n);
+	status.style.setProperty('--wide', WIDE);
+	for (let copy = 0; copy < 2; copy++) {
+		seed = 7;
+		ROWS.forEach((kind, i) => scroll.appendChild(lane(kind, i)));
+	}
+	let keys = '@keyframes eh-scroll {';
+	for (let k = 0; k < n; k++) {
+		const at = (p) => (p / n * 100).toFixed(3) + '%';
+		keys += at(k + 0.05) + '{transform:translateY(calc(var(--u)*' + k + '));animation-timing-function:ease-in-out}';
+		keys += at(k + 0.45) + '{transform:translateY(calc(var(--u)*' + (k + 1) + '))}';
+	}
+	keys += '0%{transform:translateY(0)}100%{transform:translateY(calc(var(--u)*' + n + '))}}';
+	const style = document.createElement('style');
+	style.textContent = keys;
+	document.head.appendChild(style);
+
+	// One lane's size: big enough that the ground fills a wide screen, rows
+	// a bit bigger on tall phone screens.
+	function fit() {
+		const w = window.innerWidth, h = window.innerHeight;
+		const u = Math.max(40, w / 21, h / 16);
+		status.style.setProperty('--u', u.toFixed(1) + 'px');
+	}
+	fit();
+	window.addEventListener('resize', fit);
+
+	// Start every animation at the same moment, so the hopper's hops and
+	// the ground's steps stay in time.
+	if (document.getAnimations) {
+		for (const a of document.getAnimations()) a.startTime = 0;
+	}
+
+	const TIPS = [
+		'Thin ice cracks after about a second. Keep moving!',
+		'Red lights flashing? A train is coming.',
+		'Ride the logs, but don\'t get carried off the edge.',
+		'Stepping stones sink and rise again every six seconds.',
+		'Don\'t dawdle: the camera won\'t wait for you.',
+		'Tap above your hopper to hop forward, beside it to step aside.',
+		'Win a challenge level to unlock the next one.',
+		'Traffic gets faster the farther you go.',
+	];
+	const tip = document.getElementById('eh-tip');
+	let t = Math.floor(Math.random() * TIPS.length);
+	tip.textContent = TIPS[t];
+	const tipTimer = setInterval(() => {
+		if (!status.isConnected) {
+			clearInterval(tipTimer);
+			return;
+		}
+		tip.classList.add('eh-out');
+		setTimeout(() => {
+			t = (t + 1) % TIPS.length;
+			tip.textContent = TIPS[t];
+			tip.classList.remove('eh-out');
+		}, 400);
+	}, 4000);
+}());
+		</script>
 		<script>
 (function () {
 	const canvas = document.getElementById('canvas');
@@ -186,31 +891,47 @@ body {
 		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":118792,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":119064,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
 	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
+	const runner = document.getElementById('eh-runner');
+	const bar = document.getElementById('eh-bar');
+	const label = document.getElementById('eh-label');
 
 	let initializing = true;
-	let statusMode = '';
 
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
+	// The loading screen is already up; this moves the bar and the hopper
+	// riding it. Once everything is downloaded the engine still has to
+	// start, which can take a moment on a slow phone: "STARTING".
+	function setProgress(current, total) {
+		if (!initializing) {
 			return;
 		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
+		const known = current > 0 && total > 0;
+		statusOverlay.classList.toggle('eh-unknown', !known);
+		const p = known ? Math.min(1, current / total) : 0.5;
+		runner.style.setProperty('--p', p);
+		bar.style.setProperty('--p', p);
+		if (known) {
+			bar.setAttribute('aria-valuenow', Math.round(p * 100));
+			label.textContent = p >= 1 ? 'STARTING' : 'LOADING ' + Math.floor(p * 100) + '%';
+		} else {
+			bar.removeAttribute('aria-valuenow');
+			label.textContent = 'LOADING';
+		}
+	}
+
+	function hideStatus() {
+		if (!initializing) {
 			return;
 		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
+		initializing = false;
+		statusOverlay.classList.add('eh-done');
+		setTimeout(() => statusOverlay.remove(), 600);
 	}
 
 	function setStatusNotice(text) {
@@ -233,7 +954,7 @@ const engine = new Engine(GODOT_CONFIG);
 		} else {
 			setStatusNotice('An unknown error occurred.');
 		}
-		setStatusMode('notice');
+		statusOverlay.classList.add('eh-notice');
 		initializing = false;
 	}
 
@@ -273,20 +994,10 @@ const engine = new Engine(GODOT_CONFIG);
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
 	} else {
-		setStatusMode('progress');
+		setProgress(0, 0);
 		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+			'onProgress': setProgress,
+		}).then(hideStatus, displayFailureNotice);
 	}
 }());
 		</script>
