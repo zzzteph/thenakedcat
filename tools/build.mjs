@@ -559,6 +559,7 @@ function card(game, info) {
 <p class="title is-3 is-size-4-mobile"><a class="has-text-current" href="${page}">${esc(game.name)}</a></p>
 <p class="subtitle is-5 is-size-6-mobile has-text-grey">${esc(game.tagline)}</p>
 ${tags(platforms, ' is-rounded')}
+${info.version ? `<p class="is-size-7 has-text-grey mb-3">Version ${esc(info.version)}${info.date ? ` &middot; ${info.date}` : ''}</p>` : ''}
 <div class="buttons">${info.play ? `<a class="button is-primary is-medium" href="${info.play}"><strong>&#9654;&nbsp; Play</strong></a>` : ''}<a class="button is-medium" href="${page}">Info</a></div>
 </div>
 </div>
