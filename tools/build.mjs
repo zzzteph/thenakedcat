@@ -545,7 +545,8 @@ ${poster}
 </div>`;
 }
 
-// One game per row: the cover on the left, the rest beside it (stacked on phones).
+// One game per row: the cover on the left, the rest beside it (stacked on phones). Play opens the game
+// on its own, filling the browser window; Info opens its page, where it plays in a smaller window.
 function card(game, info) {
   const platforms = platformsOf(game, info);
   const page = `/games/${game.slug}/`;
@@ -558,7 +559,7 @@ function card(game, info) {
 <p class="title is-3 is-size-4-mobile"><a class="has-text-current" href="${page}">${esc(game.name)}</a></p>
 <p class="subtitle is-5 is-size-6-mobile has-text-grey">${esc(game.tagline)}</p>
 ${tags(platforms, ' is-rounded')}
-<div class="buttons">${info.play ? `<a class="button is-primary is-medium" href="${info.play.startsWith('/') ? `${page}#play` : info.play}"><strong>Play</strong></a>` : ''}<a class="button is-medium" href="${page}">Details</a></div>
+<div class="buttons">${info.play ? `<a class="button is-primary is-medium" href="${info.play}"><strong>&#9654;&nbsp; Play</strong></a>` : ''}<a class="button is-medium" href="${page}">Info</a></div>
 </div>
 </div>
 </div>

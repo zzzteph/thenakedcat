@@ -3,8 +3,10 @@
 The website of The Naked Cat, a small game studio: **https://thenakedcat.games**
 
 Every game is free to play in the browser, and most can be downloaded for Windows, Linux, macOS
-or Android. Each game has one page: the game plays in a window at the top (with a Full screen
-button), next to its downloads and share buttons, with the description and screenshots below. The
+or Android. On the home page each game has two buttons: **Play** opens the game on its own, filling
+the browser window, and **Info** opens the game's page, where it plays in a smaller window (with a
+Full screen button) next to its downloads and share buttons, with the description and screenshots
+below. The
 site is static, built by a Node script and hosted on GitHub Pages.
 
 ## Games
