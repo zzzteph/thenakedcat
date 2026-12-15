@@ -672,7 +672,7 @@ function gamePage(game, info) {
   ];
   const body = `<section class="section pb-0">
 <div class="container">
-<p class="mb-4"><a class="has-text-grey" href="/#games">&larr; All games</a></p>
+<p class="mb-5"><a class="button" href="/#games"><span class="icon" aria-hidden="true">&larr;</span><span>All games</span></a></p>
 <div class="columns is-variable is-6 is-vcentered">
 <div class="column is-7">${embed ? player(game, info) : cover(game)}</div>
 <div class="column">
