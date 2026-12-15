@@ -58,8 +58,6 @@ jobs:
           export GH_TOKEN="$T"
           echo "  belongs to: $(gh api user --jq .login 2>&1)"
           echo "  expires: $(gh api -i user 2>/dev/null | tr -d '\r' | sed -n 's/^github-authentication-token-expiration: //Ip')"
-          echo "  repositories it can see:"
-          gh api "user/repos?per_page=100&affiliation=owner" --jq '.[] | "    \(.full_name) (\(.visibility))"' 2>&1
           for r in $(node -e 'for (const g of require("./games.json").games) if (g.source?.repo) console.log(g.source.repo)'); do
             if gh api "repos/$r/releases?per_page=1" --silent 2>/dev/null; then echo "  can read the releases of $r"
             else echo "::warning::GAMES_TOKEN cannot read $r"; fi
