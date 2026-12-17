@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1797407256|2053158';
+const CACHE_VERSION = '1797537693|3757818';
 /** @type {string} */
 const CACHE_PREFIX = 'Paper Shootout-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
