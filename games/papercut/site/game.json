@@ -10,7 +10,7 @@
     "1 point per bandit, no multipliers; every 50 bandits give an extra life, up to 6",
     "Start with 3 lives and 8 shells, carry up to 20",
     "A first-person sawn-off: the hammers show what is loaded, and it reloads itself in 0.7 seconds",
-    "Every 50 points the figures pop up in bigger groups, up to all 6 at once",
+    "Every 25 points the figures pop up in bigger groups, up to all 6 at once",
     "Your best score is saved on the device"
   ],
   "controls": [
