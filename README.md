@@ -21,6 +21,7 @@ site is static, built by a Node script and hosted on GitHub Pages.
 | NET-WORK | [/games/net-work](https://thenakedcat.games/games/net-work/) | rim (private) | Browser, Windows |
 | Rope Racers | [/games/rope-racers](https://thenakedcat.games/games/rope-racers/) | rope-racers (private) | Browser, Windows, Linux, macOS |
 | Shear Line | [/games/shear-line](https://thenakedcat.games/games/shear-line/) | [lockpick.fun](https://github.com/zzzteph/lockpick.fun) | Browser, Windows, Linux |
+| Room 100 | [/games/room100](https://thenakedcat.games/games/room100/) | paper-dungeon (private) | Browser (no release yet) |
 
 ## How it works
 

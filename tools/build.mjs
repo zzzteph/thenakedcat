@@ -504,6 +504,9 @@ function platformsOf(game, info) {
   return Object.keys(PLATFORMS).filter((p) => set.has(p));
 }
 
+// A game listed before its first release: nothing to play or download yet.
+const comingSoon = (info) => !info.play && !Object.keys(info.downloads).length;
+
 const tags = (platforms, size = '') =>
   `<div class="tags">${platforms.map((p) => `<span class="tag${size}">${PLATFORMS[p]}</span>`).join('')}</div>`;
 
@@ -560,7 +563,7 @@ function card(game, info) {
 <p class="subtitle is-5 is-size-6-mobile has-text-grey">${esc(game.tagline)}</p>
 ${tags(platforms, ' is-rounded')}
 ${info.version ? `<p class="is-size-7 has-text-grey mb-3">Version ${esc(info.version)}${info.date ? ` &middot; ${info.date}` : ''}</p>` : ''}
-<div class="buttons">${info.play ? `<a class="button is-primary is-medium" href="${info.play}"><strong>&#9654;&nbsp; Play</strong></a>` : ''}<a class="button is-medium" href="${page}">Info</a></div>
+<div class="buttons">${info.play ? `<a class="button is-primary is-medium" href="${info.play}"><strong>&#9654;&nbsp; Play</strong></a>` : comingSoon(info) ? '<span class="button is-medium is-static">Coming soon</span>' : ''}<a class="button is-medium" href="${page}">Info</a></div>
 </div>
 </div>
 </div>
@@ -626,6 +629,7 @@ function gamePage(game, info) {
   const page = `/games/${game.slug}/`;
   const buttons = [];
   const embed = info.play && info.play.startsWith('/');
+  if (comingSoon(info)) buttons.push('<span class="button is-medium is-static">Coming soon</span>');
   if (info.play && !embed) buttons.push(`<a class="button is-primary is-medium" href="${info.play}"><strong>Play in your browser</strong></a>`);
   const downloads = [];
   for (const p of ['windows', 'linux', 'macos', 'android']) {
