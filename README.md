@@ -77,6 +77,9 @@ site/
 }
 ```
 
+A game for adults only adds `"age": 18` and a one-line `"content_warning"`: its card and page then
+show an 18+ label, and its page shows the warning next to Play.
+
 Anything left out falls back to the game's entry in `games.json`. To override what a repository
 says, add `"override": { … }` to that entry.
 

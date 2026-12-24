@@ -224,6 +224,8 @@ function siteFolder(game, src) {
         .map((l) => ({ label: l.label, href: l.href, ...(l.platform in PLATFORMS ? { platform: l.platform } : {}) }));
     }
     if (/^#[0-9a-f]{6}$/i.test(data.accent || '')) game.accent = data.accent;
+    if (Number.isInteger(data.age) && data.age > 0) game.age = data.age;
+    if (str(data.content_warning)) game.content_warning = data.content_warning.trim();
     game.alts = Array.isArray(data.shots) ? Object.fromEntries(data.shots.filter((s) => s && str(s.file) && str(s.alt)).map((s) => [path.basename(s.file), s.alt])) : {};
   }
 
@@ -504,11 +506,14 @@ function platformsOf(game, info) {
   return Object.keys(PLATFORMS).filter((p) => set.has(p));
 }
 
+// An age label ("18+") for a game that is only for adults, by its "age" in games.json or site/game.json.
+const ageTag = (game, size = '') => (game.age ? `<span class="tag is-danger${size}" title="For players ${game.age} and older">${game.age}+</span>` : '');
+
 // A game listed before its first release: nothing to play or download yet.
 const comingSoon = (info) => !info.play && !Object.keys(info.downloads).length;
 
-const tags = (platforms, size = '') =>
-  `<div class="tags">${platforms.map((p) => `<span class="tag${size}">${PLATFORMS[p]}</span>`).join('')}</div>`;
+const tags = (platforms, size = '', extra = '') =>
+  `<div class="tags">${extra}${platforms.map((p) => `<span class="tag${size}">${PLATFORMS[p]}</span>`).join('')}</div>`;
 
 const mb = (n) => (n / 1048576 >= 10 ? Math.round(n / 1048576) : (n / 1048576).toFixed(1)) + ' MB';
 
@@ -561,7 +566,7 @@ function card(game, info) {
 <div class="card-content">
 <p class="title is-3 is-size-4-mobile"><a class="has-text-current" href="${page}">${esc(game.name)}</a></p>
 <p class="subtitle is-5 is-size-6-mobile has-text-grey">${esc(game.tagline)}</p>
-${tags(platforms, ' is-rounded')}
+${tags(platforms, ' is-rounded', ageTag(game, ' is-rounded'))}
 ${info.version ? `<p class="is-size-7 has-text-grey mb-3">Version ${esc(info.version)}${info.date ? ` &middot; ${info.date}` : ''}</p>` : ''}
 <div class="buttons">${info.play ? `<a class="button is-primary is-medium" href="${info.play}"><strong>&#9654;&nbsp; Play</strong></a>` : comingSoon(info) ? '<span class="button is-medium is-static">Coming soon</span>' : ''}<a class="button is-medium" href="${page}">Info</a></div>
 </div>
@@ -656,6 +661,7 @@ function gamePage(game, info) {
       ...(platforms.some((p) => OS[p]) ? { operatingSystem: platforms.filter((p) => OS[p]).map((p) => OS[p]).join(', ') } : {}),
       applicationCategory: 'GameApplication',
       playMode: 'SinglePlayer',
+      ...(game.age ? { contentRating: `${game.age}+`, typicalAgeRange: `${game.age}-` } : {}),
       inLanguage: 'en',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: abs(page) },
@@ -683,7 +689,8 @@ function gamePage(game, info) {
 <div class="column">
 <h1 class="title is-1">${esc(game.name)}</h1>
 <p class="subtitle is-5 has-text-grey">${esc(game.tagline)}</p>
-${tags(platforms, ' is-rounded')}
+${tags(platforms, ' is-rounded', ageTag(game, ' is-rounded'))}
+${game.age ? `<div class="notification is-danger is-light is-size-7 py-3 px-4"><strong>For adults only (${game.age}+).</strong> ${esc(game.content_warning || '')}</div>` : ''}
 ${buttons.length ? `<div class="buttons">${buttons.join('')}</div>` : ''}
 ${downloads.length ? `<p class="heading has-text-grey mb-2">${Object.keys(info.downloads).length ? 'Download' : 'Also on'}</p><div class="buttons">${downloads.join('')}</div>` : ''}
 ${shareButtons({ name: game.name, text: `${game.name}: ${game.tagline} Free to play in your browser.`, url: abs(page) })}

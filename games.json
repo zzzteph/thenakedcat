@@ -616,7 +616,9 @@
       "source": {
         "repo": "zzzteph/paper-dungeon",
         "web": "^room-100-web.*\\.zip$"
-      }
+      },
+      "age": 18,
+      "content_warning": "Blood and violence all the way through: people are shot, wounded and torn apart. Swearing, frightening scenes, sudden loud noises and flashing, flickering light."
     }
   ]
 }
