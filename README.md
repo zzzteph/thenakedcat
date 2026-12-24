@@ -13,7 +13,7 @@ site is static, built by a Node script and hosted on GitHub Pages.
 
 | Game | Page | Repository | Platforms |
 | --- | --- | --- | --- |
-| Room 100 | [/games/room100](https://thenakedcat.games/games/room100/) | paper-dungeon (private) | Browser (no release yet) |
+| Room 100 | [/games/room100](https://thenakedcat.games/games/room100/) | paper-dungeon (private) | Browser (18+) |
 | Upstream | [/games/upstream](https://thenakedcat.games/games/upstream/) | [upstream](https://github.com/zzzteph/upstream) | Browser, Windows, Android (also on Google Play) |
 | Paper Shootout | [/games/papercut](https://thenakedcat.games/games/papercut/) | papercut (private) | Browser, Windows, Android |
 | Endless Hopper | [/games/endless-hopper](https://thenakedcat.games/games/endless-hopper/) | endless-hopper (private) | Browser, Windows, Android |
