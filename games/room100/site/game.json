@@ -1,0 +1,83 @@
+{
+  "name": "Room 100",
+  "tagline": "One corridor, thirty-two doors, and your own room at the end of it.",
+  "description": [
+    "You come to in a room that is yours, and you don't know how you got there. Outside there is a round corridor with a door every few steps, and behind each of them somebody who knows you. Knock, and they tell you what they did. You never say a word. You have a revolver and a sawn-off shotgun on you. Nobody asks you to use them, and nobody can stop you.",
+    "If you only walk and listen, it is an evening in a strange house. If you don't, the corridor keeps the account. The neighbours hear it through the wall, and some bolt their doors. Things begin to happen out there that are not there: a few at first, then more, never the same one twice. At the far end is one more door, with your own number on it.",
+    "Room 100 is a first-person horror game that looks like something from a 1990s console. It plays in a browser, on a phone or on a computer. One sitting, three endings.",
+    "For adults: blood and violence throughout. This is a work of fiction. Everybody and everything in it is made up; any likeness to real people, places or events is a coincidence, and is not intended."
+  ],
+  "features": [
+    "Thirty-two doors and about forty people behind them, out of a hundred: alone, in twos and in threes, each with a past with you.",
+    "Every talk ends on a question you can take either way. Nothing tells you what to do about them.",
+    "People who take a raised gun the way people do: they freeze, beg, bargain, hide, hold the door shut, or come at you.",
+    "Wounds that matter: where it went in decides how they fall, how long they last, and what they do meanwhile.",
+    "Rooms you can take apart: furniture, bottles, lamps, doors, and the walls too with something heavy enough.",
+    "A corridor that keeps the account: the worse you have been, the more of it comes back at you on the way to your bed.",
+    "Eight things to shoot and strike with, and grenades. A shopkeeper behind every fifth door sells them; anybody else will swap.",
+    "Four big places behind four of the doors: a bar, a supermarket, a police station and a hospital ward.",
+    "Nobody can kill you. If you hurt nobody, nothing odd happens at all."
+  ],
+  "controls": [
+    [
+      "Left thumb",
+      "Walk"
+    ],
+    [
+      "Right thumb",
+      "Look"
+    ],
+    [
+      "Hand / knuckles / boot / eye",
+      "Do what can be done with whatever is in front of you"
+    ],
+    [
+      "Tick / cross",
+      "Nod or shake your head"
+    ],
+    [
+      "Holster (top right)",
+      "Gun up or down; the small gun under it is the next one"
+    ],
+    [
+      "Target",
+      "Shoot; the post beside it looks along the sights"
+    ],
+    [
+      "Bag (top left)",
+      "Your pockets"
+    ],
+    [
+      "W A S D + mouse",
+      "Walk and look"
+    ],
+    [
+      "Left / right mouse button",
+      "Shoot, or do / look along the sights"
+    ],
+    [
+      "F, R, Q, 1 to 8",
+      "Gun up or down, load, next gun, a certain gun"
+    ],
+    [
+      "E, V, C, Tab",
+      "Do, kick, look in at a peephole, pockets"
+    ],
+    [
+      "Hold B, let go",
+      "Throw a grenade"
+    ],
+    [
+      "Y / N",
+      "Nod or shake your head"
+    ],
+    [
+      "Gamepad",
+      "Sticks walk and look, right trigger shoots, A does"
+    ]
+  ],
+  "platforms": [
+    "web"
+  ],
+  "accent": "#b98a4e"
+}

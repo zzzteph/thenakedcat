@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Room 100</title>
+<meta name="claude:search" content="Room 100, a horror game. One corridor, thirty-two doors, and your own room at the end of it. Knock, nod, swap, or shoot.">
+<meta name="description" content="A first-person horror game for the browser. One corridor, thirty-two doors, and your own room at the end of it.">
+<meta name="theme-color" content="#0b0807">
+<meta name="rating" content="mature">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Room 100">
+<meta property="og:description" content="A first-person horror game for the browser. One corridor, thirty-two doors, and your own room at the end of it.">
+<meta property="og:image" content="cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="room/night.webp">
+<!--
+	The page of Room 100 (Project > Export > "Web room 100" > Custom HTML Shell; tools/export_hall.sh fills in what is
+	said about it and which files the game comes in).
+	While it is on its way there is the corridor it begins in, all but dark, and the name of it where the title has it
+	(hall/menu.gd): the number of it runs up from 0 as the files come in, scratched on by a hand that isn't still
+	(addons/sinew/web/tally.js, that is copied to room/tally.js), and the lamp down there comes on. When the game says that
+	its title is up (window.onGameLoadingShown) it is ROOM 100, this page goes, and the same picture is behind it.
+-->
+<style>
+@font-face { font-family: "Typed"; src: url(room/typewriter.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Plate"; src: url(room/condensed.woff2) format("woff2"); font-display: swap; }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: #0b0807; color: #f3e6c8; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+
+/* --u: one pixel of the game's own, as the title is laid out in them */
+#loading { --u: 0.5px; --left: 90; --top: 238; position: absolute; inset: 0; z-index: 1; overflow: hidden; background: #0b0807; transition: opacity 0.35s; -webkit-user-select: none; user-select: none; }
+#loading.gone { opacity: 0; }
+#loading > * { position: absolute; margin: 0; }
+#night { inset: 0; background: url(room/night.webp) center / cover no-repeat; image-rendering: pixelated; }
+#dark, #dip, #side { inset: 0; }
+#dark { background: #050303; opacity: 0.8; transition: opacity 2.5s linear; }
+#dip { background: #050303; opacity: 0; animation: dip 9s linear infinite; }
+#side { background: linear-gradient(90deg, rgba(8, 5, 5, 0.93), rgba(8, 5, 5, 0) 62%); }
+@keyframes dip {
+	0%, 41% { opacity: 0; } 41.4% { opacity: 0.7; } 42.2% { opacity: 0.1; } 42.8% { opacity: 0.6; } 43.6% { opacity: 0; }
+	78% { opacity: 0; } 78.5% { opacity: 0.45; } 79.4% { opacity: 0; } 100% { opacity: 0; }
+}
+/* (the word of the name; the number under it is counted) */
+#name { left: calc((var(--left) - 20) * var(--u)); top: calc(var(--top) * var(--u)); width: calc(480 * var(--u)); height: calc(86 * var(--u)); background: rgba(243, 230, 200, 0.85); -webkit-mask: url(room/name.png) 0 0 / calc(480 * var(--u)) calc(290 * var(--u)) no-repeat; mask: url(room/name.png) 0 0 / calc(480 * var(--u)) calc(290 * var(--u)) no-repeat; }
+#count { left: calc((var(--left) + 8) * var(--u)); top: calc((var(--top) + 112) * var(--u)); width: calc(360 * var(--u)); height: calc(176 * var(--u)); }
+#said { left: calc(var(--left) * var(--u)); top: calc((var(--top) + 356) * var(--u)); width: calc(780 * var(--u)); max-width: 88%; min-height: calc(130 * var(--u)); font: 700 calc(40 * var(--u)) / 1.35 "Typed", "Courier New", monospace; color: #f3e6c8; transition: opacity 0.5s; }
+#said.off { opacity: 0; }
+#small { left: calc(var(--left) * var(--u)); right: calc(var(--left) * var(--u)); bottom: calc(44 * var(--u)); font: 400 max(10px, calc(25 * var(--u))) / 1.4 "Open Sans", "Segoe UI", Roboto, Arial, sans-serif; color: rgba(243, 230, 200, 0.6); }
+#notice { display: none; inset: 0; background: rgba(5, 3, 3, 0.9); padding: 0 12%; text-align: center; }
+#notice > div { position: absolute; left: 12%; right: 12%; top: 50%; transform: translateY(-50%); font: 700 calc(42 * var(--u)) / 1.4 "Typed", "Courier New", monospace; white-space: pre-line; }
+#notice button { display: block; margin: calc(44 * var(--u)) auto 0; padding: calc(24 * var(--u)) calc(64 * var(--u)); min-height: 44px; font: 400 calc(48 * var(--u)) / 1.2 "Plate", "Arial Narrow", Impact, sans-serif; letter-spacing: 0.05em; color: #f3e6c8; background: #7d1d17; border: calc(3 * var(--u)) solid #b5483d; border-radius: 0; cursor: pointer; }
+#notice button:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { #dip { animation: none; } #said, #dark { transition: none; } }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<link rel="manifest" href="index.manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+</head>
+<body>
+<canvas id="canvas">Your browser does not support the canvas tag.</canvas>
+<noscript>Your browser does not support JavaScript.</noscript>
+<div id="loading">
+	<div id="night"></div><div id="dark"></div><div id="dip"></div><div id="side"></div>
+	<div id="name" role="img" aria-label="Room 100"></div>
+	<div id="count" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+	<div id="said"></div>
+	<div id="small">For adults: blood, violence and flickering light. All of it is made up.<br>Mumbling: Piper, learnt from LibriTTS (H. Zen and others, CC BY 4.0), altered</div>
+	<div id="notice" role="alert"><div><span id="what"></span><button id="again" type="button">TRY AGAIN</button></div></div>
+</div>
+<script>
+// (what draws can be taken away from a page that uses too much: the engine would only put up a box nobody sees)
+document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
+	e.preventDefault();
+	e.stopImmediatePropagation();
+	if (window.onGameLost) window.onGameLost();
+}, true);
+</script>
+<script src="room/tally.js"></script>
+<script src="index.js"></script>
+<script>
+(function () {
+	const PIECES = ["game_pck.js", "game_pck_2.js", "game_pck_3.js"], PIECE = 12582912, SIZE = 26201884, SENT = [16777278, 16777280, 1381480]; // (tools/export_hall.sh)
+	const SAYS = [
+		'Knock. Somebody always comes to the door.',
+		'Nobody in this house can kill you.',
+		'You do not have to shoot anybody.',
+		'They know you. All of them do. Ask.',
+		'The walls are thin. They hear every shot.',
+		'The last door is yours.',
+		'Whatever you take, somebody misses it.',
+		'There is a man who sells things. He was here before the house.',
+		'A shotgun opens doors. So does a foot.',
+		'There is one corridor. It has always been one corridor.',
+		'If a child sits with her back to you, leave her be.',
+		'Look through the hole before you knock. They do.',
+		'Some of them will ask you for something. It costs nothing to be kind.',
+		'The mirror was not there yesterday.',
+	];
+	const $ = (id) => document.getElementById(id);
+	const overlay = $('loading');
+
+	// As the title has it (addons/sinew/hands/pause.gd, _lay), in pixels of the game's own: the game is held on its side,
+	// goes by its height and is never narrower than 4:3, and an upright window with fingers on it shows it turned a
+	// quarter (hall/keys.gd, canvas).
+	const touch = 'ontouchstart' in window;
+	function layout() {
+		let W = window.innerWidth, H = window.innerHeight;
+		const turned = H > W && touch;
+		if (turned) [W, H] = [H, W];
+		Object.assign(overlay.style, turned
+			? { inset: 'auto', left: '0', top: '0', width: W + 'px', height: H + 'px', transformOrigin: '0 0', transform: 'translateX(' + H + 'px) rotate(90deg)' }
+			: { inset: '0', left: '', top: '', width: '', height: '', transformOrigin: '', transform: '' });
+		const high = Math.min(H, W * 3 / 4);
+		const s = high / Math.max(1080, Math.min(1920, high * 2.8));
+		const k = Math.max(1, Math.min(1.45, H / s / 1080));
+		const tall = H / s / k;
+		const set = (n, v) => overlay.style.setProperty(n, v);
+		set('--u', (s * k) + 'px');
+		set('--left', (touch ? Math.round(W / s * 0.04) / k : 0) + 90);
+		set('--top', Math.max(330, tall * 0.62 - 131) - 300);
+	}
+	layout();
+	window.addEventListener('resize', layout);
+
+	// how far it has got: the number, and the lamp with it
+	const count = window.sinewTally ? sinewTally($('count'), { high: 176, says: (n) => {
+		$('count').setAttribute('aria-valuenow', n);
+		$('dark').style.opacity = 0.8 - 0.0075 * n;
+	} }) : null;
+	const fill = (f) => { if (count) count.to(f); };
+	// (what cannot say how far it is: so many hundredths a second, and never quite to the end)
+	let creeps = 0;
+	function creep(from, to, secs) {
+		clearInterval(creeps);
+		const t0 = performance.now();
+		creeps = setInterval(() => fill(from + (to - from) * (1 - Math.exp(-(performance.now() - t0) / 1000 / secs))), 150);
+	}
+
+	// something to read meanwhile
+	const deck = SAYS.map((s) => [Math.random(), s]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
+	let turn = 0;
+	const next = () => { $('said').textContent = deck[turn++ % deck.length]; $('said').classList.remove('off'); };
+	next();
+	setInterval(() => {
+		if (removed) return;
+		$('said').classList.add('off');
+		setTimeout(next, 550);
+	}, 5200);
+
+	let removed = false, fallback = 0, warming = false;
+	function fadeOut() {
+		clearTimeout(fallback);
+		clearInterval(creeps);
+		if (removed || lost) return;
+		removed = true;
+		// (it is not gone before it has said 100; but nobody is kept waiting for that)
+		fill(1);
+		const t0 = performance.now();
+		const go = () => {
+			if (lost) return;
+			if (count && !count.full() && performance.now() - t0 < 1500) return setTimeout(go, 40);
+			overlay.classList.add('gone');
+			setTimeout(() => { if (!lost) { overlay.style.visibility = 'hidden'; if (count) count.gone(); } }, 400);
+		};
+		go();
+	}
+	function back() {
+		removed = false;
+		overlay.style.visibility = '';
+		overlay.classList.remove('gone');
+	}
+	// Called by the game: its title is up; and it still has a lot to make ready. (A new game counts for itself: HallPause.)
+	window.onGameLoadingShown = fadeOut;
+	window.onGameWarming = () => {
+		warming = true;
+		clearTimeout(fallback);
+		fallback = setTimeout(fadeOut, 60000);
+	};
+
+	let lost = false;
+	function tell(what) {
+		lost = true;
+		back();
+		$('what').textContent = what;
+		$('notice').style.display = 'block';
+	}
+	$('again').addEventListener('click', () => location.reload());
+	window.onGameLost = () => tell('The lights went out.\nThis device ran short of memory for a moment. Shut a few other pages, and come back in.');
+	function fail(err) {
+		console.error(err);
+		tell('The door will not open.\n' + ((err && err.message) ? err.message : String(err)));
+	}
+
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":26201884,"index.wasm":30934877},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+	const sizes = GODOT_CONFIG.fileSizes || {};
+	const exe = GODOT_CONFIG.executable;
+	const all = (sizes[exe + '.wasm'] || 1) + SENT.reduce((a, b) => a + b, 0);
+	let engineHas = 0, gameHas = 0;
+	const come = () => { if (!lost) fill(0.86 * Math.min(1, (engineHas + gameHas) / all)); };
+	const engine = new Engine(Object.assign(GODOT_CONFIG, { onProgress: (n) => { engineHas = Math.max(engineHas, n); come(); } }));
+	const missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length !== 0) {
+		fail(new Error('This browser is missing features the game needs:\n' + missing.join('\n')));
+		return;
+	}
+
+	// The game itself, for a host that has no .pck: in pieces, each a line of script with some megabytes of base64 in it.
+	// They are not run but read, as they come in: nothing is kept of them but the bytes.
+	const worth = new Int8Array(256).fill(-1);
+	'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c, i) => { worth[c.charCodeAt(0)] = i; });
+	async function read(name, i, bytes) {
+		const got = await fetch(name);
+		if (!got.ok || !got.body) throw new Error(name + ': ' + got.status);
+		const from = got.body.getReader();
+		let skip = ("(window.GAME_PCK = window.GAME_PCK || {})['" + name + "'] = '").length;
+		let at = i * PIECE, acc = 0, bits = 0;
+		const end = Math.min(at + PIECE, SIZE);
+		for (;;) {
+			const { done, value } = await from.read();
+			if (done) break;
+			gameHas += value.length;
+			let k = 0;
+			if (skip > 0) { k = Math.min(skip, value.length); skip -= k; }
+			for (; k < value.length; k++) {
+				const v = worth[value[k]];
+				if (v < 0) continue;
+				acc = (acc << 6 | v) & 0xffffff;
+				bits += 6;
+				if (bits >= 8) {
+					bits -= 8;
+					if (at < end) bytes[at++] = acc >> bits & 255;
+				}
+			}
+			come();
+		}
+		if (at !== end) throw new Error(name + ' came to an end too soon');
+	}
+
+	async function begin() {
+		const up = engine.init(exe);
+		let bytes = null;
+		if (PIECES.length) {
+			bytes = new Uint8Array(SIZE);
+			try {
+				await Promise.all(PIECES.map((n, i) => read(n, i, bytes)));
+			} catch (e) {
+				console.warn(e);
+				bytes = null;
+			}
+		}
+		await up;
+		const pack = bytes ? 'index.pck' : GODOT_CONFIG.mainPack || exe + '.pck';
+		await engine.preloadFile(bytes ? bytes.buffer : pack, pack);
+		bytes = null;
+		creep(0.86, 0.99, 5);
+		// (that has to be seen before the game has everything to itself for a while)
+		await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)));
+		await engine.start({ args: ['--main-pack', pack].concat(GODOT_CONFIG.args || []) });
+		// In case the game never reports back, do not cover it forever.
+		if (!warming && !removed) fallback = setTimeout(fadeOut, 20000);
+	}
+	begin().catch(fail);
+}());
+</script>
+</body>
+</html>
+

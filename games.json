@@ -615,7 +615,7 @@
       ],
       "source": {
         "repo": "zzzteph/paper-dungeon",
-        "web": "-web.*\\.zip$"
+        "web": "^room-100-web.*\\.zip$"
       }
     }
   ]

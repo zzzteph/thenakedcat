@@ -2,14 +2,14 @@
   "name": "Paper Shootout",
   "tagline": "Shoot the paper bandits before they duck, spare the civilians, keep the shotgun fed.",
   "description": [
-    "Paper Shootout is an endless fairground shooting gallery made for phones. Paper bandits, civilians and ammo boxes pop up on sticks behind two counters. Tap a bandit to shoot it before it hides. Every bandit that gets away costs a life, and so does every civilian you hit. The game gets faster for the first two and a half minutes, and the run ends when your lives run out.",
-    "You hold a sawn-off double-barrelled shotgun, seen through your own eyes: its hammers show which barrels are still loaded, and after both shots it breaks open and reloads itself. Your spare shells lie on the table in front of you, so you can see what is left. Shoot ammo boxes to stay stocked. The gallery is all cut paper: shot figures tear in two and the pieces fall away. The art and the sounds are all made in code."
+    "Paper Shootout is an endless fairground shooting gallery made for phones. Paper bandits, civilians and ammo boxes pop up on sticks behind two counters. Tap a bandit to shoot it before it hides. Every bandit that gets away costs a life, and so does every civilian you hit. Every figure stays up for 3 seconds; over the first two and a half minutes they pop up more often, and every 25 points they come in bigger groups. The run ends when your lives run out.",
+    "You hold a sawn-off double-barrelled shotgun, seen through your own eyes: its hammers show which barrels are still loaded, and after both shots it breaks open and reloads itself. Keep tapping and it snaps shut at once and fires, so a quick hand can clear a full row. Your spare shells lie on the table in front of you, so you can see what is left. Shoot ammo boxes to stay stocked. The gallery is all cut paper: shot figures tear in two and the pieces fall away. The art and the sounds are all made in code."
   ],
   "features": [
     "3 bandits to shoot, 4 civilians to spare and ammo boxes worth 4 shells",
     "1 point per bandit, no multipliers; every 50 bandits give an extra life, up to 6",
     "Start with 3 lives and 8 shells, carry up to 20",
-    "A first-person sawn-off: the hammers show what is loaded, and it reloads itself in 0.7 seconds",
+    "A first-person sawn-off: the hammers show what is loaded, and it reloads itself in 0.7 seconds, or at once if you keep shooting",
     "Every 25 points the figures pop up in bigger groups, up to all 6 at once",
     "Your best score is saved on the device"
   ],
