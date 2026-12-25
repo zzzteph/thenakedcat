@@ -20,7 +20,8 @@
       "accent": "#b98a4e",
       "icon": "icon.png",
       "platforms": [
-        "web"
+        "web",
+        "android"
       ],
       "description": [
         "Room 100 is a first-person horror game that looks like something from a 1990s console. You come to in a room that is yours, and you don't know how you got there. Outside there is a round corridor with a door every few steps, and behind each of them somebody who knows you. You met them once, each of them, and each of them did something then: to you, or to somebody else while you looked on. Knock, and they tell you, a piece at a time, between the things that fill their lives. You never say a word. You have a revolver and a sawn-off shotgun on you. Nobody asks you to use them, and nobody can stop you.",
@@ -80,7 +81,10 @@
       ],
       "source": {
         "repo": "zzzteph/paper-dungeon",
-        "web": "^room-100-web.*\\.zip$"
+        "web": "^room-100-web.*\\.zip$",
+        "downloads": {
+          "android": "^room-100-.*\\.apk$"
+        }
       },
       "age": 18,
       "content_warning": "Blood and violence all the way through: people are shot, wounded and torn apart. Swearing, frightening scenes, sudden loud noises and flashing, flickering light."
