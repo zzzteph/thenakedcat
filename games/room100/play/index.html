@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Room 100</title>
-<meta name="claude:search" content="Room 100, a horror game. One corridor, thirty-two doors, and your own room at the end of it. Knock, nod, swap, or shoot.">
+<meta name="claude:search" content="Room 100, a horror game. One corridor, thirty-two doors, and your own room at the end of it. Knock, nod, sign, or shoot.">
 <meta name="description" content="A first-person horror game for the browser. One corridor, thirty-two doors, and your own room at the end of it.">
 <meta name="theme-color" content="#0b0807">
 <meta name="rating" content="mature">
@@ -83,7 +83,7 @@ document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
 <script src="index.js"></script>
 <script>
 (function () {
-	const PIECES = ["game_pck.js", "game_pck_2.js", "game_pck_3.js"], PIECE = 12582912, SIZE = 26201884, SENT = [16777278, 16777280, 1381480]; // (tools/export_hall.sh)
+	const PIECES = ["game_pck.js", "game_pck_2.js", "game_pck_3.js"], PIECE = 12582912, SIZE = 27311532, SENT = [16777278, 16777280, 2861008]; // (tools/export_hall.sh)
 	const SAYS = [
 		'Knock. Somebody always comes to the door.',
 		'Nobody in this house can kill you.',
@@ -195,7 +195,7 @@ document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
 		tell('The door will not open.\n' + ((err && err.message) ? err.message : String(err)));
 	}
 
-	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":26201884,"index.wasm":30934877},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":27311532,"index.wasm":30934877},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 	const sizes = GODOT_CONFIG.fileSizes || {};
 	const exe = GODOT_CONFIG.executable;
 	const all = (sizes[exe + '.wasm'] || 1) + SENT.reduce((a, b) => a + b, 0);
