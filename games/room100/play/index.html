@@ -83,7 +83,7 @@ document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
 <script src="index.js"></script>
 <script>
 (function () {
-	const PIECES = ["game_pck.js", "game_pck_2.js", "game_pck_3.js"], PIECE = 12582912, SIZE = 37686124, SENT = [16777278, 16777280, 16693800]; // (tools/export_hall.sh)
+	const PIECES = ["game_pck.js", "game_pck_2.js", "game_pck_3.js", "game_pck_4.js"], PIECE = 12582912, SIZE = 37801044, SENT = [16777278, 16777280, 16777280, 69808]; // (tools/export_hall.sh)
 	const SAYS = [
 		'Knock. Somebody always comes to the door.',
 		'Nobody in this house can kill you.',
@@ -195,7 +195,7 @@ document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
 		tell('The door will not open.\n' + ((err && err.message) ? err.message : String(err)));
 	}
 
-	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":37686124,"index.wasm":30985238},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":37801044,"index.wasm":30985238},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 	const sizes = GODOT_CONFIG.fileSizes || {};
 	const exe = GODOT_CONFIG.executable;
 	const all = (sizes[exe + '.wasm'] || 1) + SENT.reduce((a, b) => a + b, 0);
