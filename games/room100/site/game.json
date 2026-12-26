@@ -2,23 +2,23 @@
   "name": "Room 100",
   "tagline": "One corridor, thirty-two doors, and your own room at the end of it.",
   "description": [
-    "You come to in a room that is yours, and you don't know how you got there. Outside there is a round corridor with a door every few steps, and behind each of them somebody who knows you. Knock, and they tell you what they did. You never say a word. A sheet of paper comes in under your door: fifteen people are to sign that they have seen the person from Room 100 alive, and until they have, the last door of the corridor stays shut. You have a revolver and a sawn-off shotgun on you. Nobody asks you to use them, and nobody can stop you: a thumb will do as well as a name.",
-    "If you only walk and listen, it is an evening in a strange house. If you don't, the corridor keeps the account. The neighbours hear it through the wall, and some bolt their doors. Things begin to happen out there that are not there: a few at first, then more, never the same one twice. At the far end is one more door, with your own number on it.",
+    "You come to in a room that is yours, and you don't know how you got there. Outside there is a round corridor with a door every few steps, and behind each of them somebody who knows you. Knock, and they tell you what they did. You never say a word. At the far end is one more door, with your own number on it, and it is locked. The key hangs behind the trader's bulletproof glass, and costs a thousand; you have fifty. Whoever you do a good turn pays you for it. You also have a revolver and a sawn-off shotgun on you. Nobody asks you to use them, and nobody can stop you.",
+    "If you only walk and listen, it is an evening in a strange house. If you don't, the corridor keeps the account. The neighbours hear it through the wall, and some bolt their doors. Things begin to happen out there that are not there: a few at first, then more, never the same one twice. The number goes up to two hundred. It is better not to find out what comes then.",
     "Room 100 is a first-person horror game that looks like something from a 1990s console. It plays in a browser, on a phone or on a computer. One sitting, three endings.",
     "For adults: blood and violence throughout. This is a work of fiction. Everybody and everything in it is made up; any likeness to real people, places or events is a coincidence, and is not intended."
   ],
   "features": [
     "Thirty-two doors and about seventy people behind them: alone, in twos and in threes, each with a past with you.",
-    "Fifteen signatures to bring together, from whoever will: some sign at once, some want to be talked to, some want something for it.",
+    "One key to earn, by errands, finds, trade and dice; or cheaper, if fifteen people will put their names to it that you are a good person. A thumb will do as well.",
     "A story from everybody who lives there, told once. You may have heard some of them somewhere, of somebody else.",
   "Every talk ends on a question you can take either way. What you make of it is up to you.",
     "People who see and hear for themselves, and take a raised gun the way people do: they freeze, beg, bargain, hide, hold the door shut, or come at you.",
     "Wounds that matter: where it went in decides how they fall, how long they last, and what they do meanwhile. A head alone comes apart in twenty-eight pieces.",
     "Censorship in the menu, for whoever would rather not see that: big squares over all of it.",
     "Rooms you can take apart: furniture, bottles, lamps, doors, and the walls too with something heavy enough.",
-    "A corridor that keeps the account: the worse you have been, the more of it comes back at you on the way to your bed.",
-    "Twelve things to shoot and strike with, from a sledgehammer to a flamethrower, grenades to throw, and an explosive with a timer that sticks to a door. A shopkeeper behind the tenth door sells them all.",
-    "Four big places behind four of the doors: a bar, a supermarket, a police station and a hospital ward.",
+    "A corridor that keeps the account: the worse you have been, the more of it comes back at you on the way to the last door.",
+    "Thirteen things to shoot and strike with, from a sledgehammer to a flamethrower, grenades to throw, and an explosive with a timer that sticks to a door. The trader behind the tenth door sells them all, from behind glass that none of them gets through.",
+    "Eight big places behind eight of the doors, a bar, a supermarket, a police station, a hospital ward and a casino for play money among them.",
     "Nobody can kill you. If you hurt nobody, nothing odd happens at all."
   ],
   "controls": [
@@ -68,7 +68,7 @@
     ],
     [
       "SIGN, or G",
-      "Hold out the form, to be signed"
+      "Hold out the board, to be signed"
     ],
     [
       "Hold B, let go",
