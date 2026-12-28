@@ -83,6 +83,20 @@ show an 18+ label, and its page shows the warning next to Play.
 Anything left out falls back to the game's entry in `games.json`. To override what a repository
 says, add `"override": { … }` to that entry.
 
+## Caches and new versions
+
+GitHub Pages lets browsers keep any file for 10 minutes and offers no way to clear that, and a Godot
+build exported as a PWA keeps a copy of itself in a service worker. Either can give a player a new
+`index.html` with an old `index.wasm` or `index.pck`, which does not start. So the deploy step changes
+the deployed copy of each web build (never the one in `games/<slug>/play/`):
+
+- its address carries a stamp of its files, `/games/<slug>/play/?v=…`, and so do its scripts;
+- what the engine fetches is revalidated with the server instead of taken from the browser's cache;
+- no service worker is installed, and one left by an earlier visit is removed with its caches;
+- `play/version.json` holds the stamp, and a page older than that reloads itself once.
+
+Nothing needs doing after an update: a deploy is a new version for every player.
+
 ## Common tasks
 
 **Preview the site locally**

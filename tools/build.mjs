@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -359,8 +360,67 @@ function fetchGame(game) {
       if (FETCH && src) warn(`${game.slug}: playing at its old home, ${game.fallback_play}`);
     }
   }
+  if (info.play && info.play.startsWith('/games/')) info.play = freshPlay(game, info);
   return info;
 }
+
+// A web build that never mixes two versions in a player's browser. GitHub Pages lets browsers keep
+// any file for 10 minutes, and Godot's PWA export keeps a copy of the game in a service worker until
+// every tab of it is shut: a new index.html with an old index.wasm or index.pck does not start.
+// So, in the deployed copy only (games/<slug>/play/ in this repository stays as released):
+// - the build's address carries a stamp of its files (?v=…), so a new version is a new page;
+// - its scripts are asked for under that stamp too, and what the engine fetches is revalidated;
+// - no service worker is installed, and one left by an earlier visit is removed with its caches;
+// - play/version.json holds the stamp: a page older than that reloads itself, once.
+function freshPlay(game, info) {
+  const dir = path.join(OUT, 'games', game.slug, 'play');
+  const page = path.join(dir, 'index.html');
+  const hash = createHash('sha256');
+  const walk = (d) => {
+    for (const name of fs.readdirSync(d).sort()) {
+      const f = path.join(d, name);
+      if (fs.statSync(f).isDirectory()) walk(f);
+      else if (name !== 'version.json') hash.update(path.relative(dir, f)).update('\0').update(fs.readFileSync(f));
+    }
+  };
+  walk(dir);
+  const v = hash.digest('hex').slice(0, 10);
+  let html = fs.readFileSync(page, 'utf8');
+  html = html.replace(/"serviceWorker":"[^"]*"/g, '"serviceWorker":""');
+  html = html.replace(/(<script\b[^>]*\bsrc=")(?![a-z]+:|\/\/)([^"?#]+)"/gi, `$1$2?v=${v}"`);
+  const guard = `<script>/* thenakedcat.games: one version at a time */(function () {
+  var V = ${JSON.stringify(v)}, here = location.pathname.replace(/[^/]*$/, '');
+  var get = window.fetch;
+  if (get) window.fetch = function (r, o) {
+    if (typeof r === 'string' && !/^[a-z]+:|^\\/\\//i.test(r) && !(o && o.cache)) o = Object.assign({}, o, { cache: 'no-cache' });
+    return get.call(this, r, o);
+  };
+  function clean() {
+    var all = [];
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) all.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+      return Promise.all(rs.filter(function (r) { return new URL(r.scope).pathname.indexOf(here) === 0; }).map(function (r) { return r.unregister(); }));
+    }));
+    if (window.caches) all.push(caches.keys().then(function (ks) {
+      return Promise.all(ks.filter(function (k) { return k.indexOf('-sw-cache-') >= 0; }).map(function (k) { return caches.delete(k); }));
+    }));
+    return Promise.all(all).catch(function () {});
+  }
+  function go(to) {
+    var key = 'tnc-fresh:' + here;
+    try { if (sessionStorage.getItem(key) === to) return; sessionStorage.setItem(key, to); } catch (e) {}
+    clean().then(function () { location.replace(here + '?v=' + to + location.hash); });
+  }
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) { go(V); return; }
+  clean();
+  if (get) get.call(window, here + 'version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (d && d.v && d.v !== V) go(d.v); }).catch(function () {});
+}());</script>`;
+  html = /<meta charset[^>]*>/i.test(html) ? html.replace(/(<meta charset[^>]*>)/i, (m) => `${m}\n${guard}`) : html.replace(/<head[^>]*>/i, (m) => `${m}\n${guard}`);
+  fs.writeFileSync(page, html);
+  fs.writeFileSync(path.join(dir, 'version.json'), JSON.stringify({ v, version: info.version || null }) + '\n');
+  return `/games/${game.slug}/play/?v=${v}`;
+}
+
 
 // A game version's downloads, as a release of this (public) repository. Existing assets are kept:
 // a version is published once.
@@ -669,7 +729,7 @@ function gamePage(game, info) {
       publisher: { '@id': abs('/#studio') },
       ...(info.version ? { softwareVersion: info.version } : {}),
       ...(info.date ? { dateModified: info.date } : {}),
-      ...(info.play ? { potentialAction: { '@type': 'PlayAction', target: info.play.startsWith('/') ? abs(info.play) : info.play } } : {}),
+      ...(info.play ? { potentialAction: { '@type': 'PlayAction', target: info.play.startsWith('/') ? abs(info.play.split('?')[0]) : info.play } } : {}),
     },
     organization(),
     {
