@@ -48,6 +48,7 @@ body { background: #0b0807; color: #f3e6c8; overflow: hidden; touch-action: none
 #count { left: calc((var(--left) + 8) * var(--u)); top: calc((var(--top) + 112) * var(--u)); width: calc(360 * var(--u)); height: calc(176 * var(--u)); }
 #said { left: calc(var(--left) * var(--u)); top: calc((var(--top) + 356) * var(--u)); width: calc(780 * var(--u)); max-width: 88%; min-height: calc(130 * var(--u)); font: 700 calc(40 * var(--u)) / 1.35 "Typed", "Courier New", monospace; color: #f3e6c8; transition: opacity 0.5s; }
 #said.off { opacity: 0; }
+#slow { left: calc(var(--left) * var(--u)); top: calc((var(--top) + 300) * var(--u)); width: calc(1500 * var(--u)); max-width: 88%; font: 400 max(11px, calc(27 * var(--u))) / 1.35 "Open Sans", "Segoe UI", Roboto, Arial, sans-serif; color: #ffd166; }
 #small { left: calc(var(--left) * var(--u)); right: calc(var(--left) * var(--u)); bottom: calc(44 * var(--u)); font: 400 max(10px, calc(25 * var(--u))) / 1.4 "Open Sans", "Segoe UI", Roboto, Arial, sans-serif; color: rgba(243, 230, 200, 0.6); }
 #notice { display: none; inset: 0; background: rgba(5, 3, 3, 0.9); padding: 0 12%; text-align: center; }
 #notice > div { position: absolute; left: 12%; right: 12%; top: 50%; transform: translateY(-50%); font: 700 calc(42 * var(--u)) / 1.4 "Typed", "Courier New", monospace; white-space: pre-line; }
@@ -69,6 +70,7 @@ body { background: #0b0807; color: #f3e6c8; overflow: hidden; touch-action: none
 	<div id="night"></div><div id="dark"></div><div id="dip"></div><div id="side"></div>
 	<div id="name" role="img" aria-label="Room 100"></div>
 	<div id="count" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+	<div id="slow" role="status"></div>
 	<div id="said"></div>
 	<div id="small">For adults: blood, violence and flickering light. All of it is made up.<br>Mumbling: Piper, learnt from LibriTTS (H. Zen and others, CC BY 4.0), altered</div>
 	<div id="notice" role="alert"><div><span id="what"></span><span id="facts"></span><button id="again" type="button">TRY AGAIN</button></div></div>
@@ -86,7 +88,7 @@ document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
 <script src="index.js"></script>
 <script>
 (function () {
-	const PIECES = ["game_pck.js", "game_pck_2.js", "game_pck_3.js", "game_pck_4.js"], PIECE = 12582912, SIZE = 43229108, SENT = [16777278, 16777280, 16777280, 7307228]; // (tools/export_hall.sh)
+	const PIECES = ["game_pck.js", "game_pck_2.js", "game_pck_3.js", "game_pck_4.js"], PIECE = 12582912, SIZE = 43232884, SENT = [16777278, 16777280, 16777280, 7312264]; // (tools/export_hall.sh)
 	const SAYS = [
 		'Knock. Somebody always comes to the door.',
 		'Nobody in this house can kill you.',
@@ -205,7 +207,7 @@ document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
 		tell('The door will not open.\n' + ((err && err.message) ? err.message : String(err)));
 	}
 
-	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":43229108,"index.wasm":30992087},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":43232884,"index.wasm":30992087},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 	const sizes = GODOT_CONFIG.fileSizes || {};
 	const exe = GODOT_CONFIG.executable;
 	const all = (sizes[exe + '.wasm'] || 1) + SENT.reduce((a, b) => a + b, 0);
@@ -234,37 +236,102 @@ document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
 	// They are not run but read, as they come in: nothing is kept of them but the bytes.
 	const worth = new Int8Array(256).fill(-1);
 	'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c, i) => { worth[c.charCodeAt(0)] = i; });
-	async function read(name, i, bytes) {
-		const got = await fetch(name);
-		if (!got.ok || !got.body) throw new Error(name + ': ' + got.status);
-		const from = got.body.getReader();
+	// Some machines hold such a file back, or never hand it over at all (whatever looks through what comes in). So nobody waits for ever: if nothing at all has come
+	// for so long, or nothing more, it is asked for as what it is called, a script; and if that is refused, once more, and past what the browser has put by.
+	const NONE = 12, NO_MORE = 40;
+	const has = PIECES.map(() => 0);
+	const got = (i, n) => { has[i] = n; gameHas = has.reduce((a, b) => a + b, 0); come(); };
+	const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+	function reader(name, i, bytes) {
 		let skip = ("(window.GAME_PCK = window.GAME_PCK || {})['" + name + "'] = '").length;
 		let at = i * PIECE, acc = 0, bits = 0;
 		const end = Math.min(at + PIECE, SIZE);
-		for (;;) {
-			const { done, value } = await from.read();
-			if (done) break;
-			gameHas += value.length;
-			let k = 0;
-			if (skip > 0) { k = Math.min(skip, value.length); skip -= k; }
-			for (; k < value.length; k++) {
-				const v = worth[value[k]];
-				if (v < 0) continue;
-				acc = (acc << 6 | v) & 0xffffff;
-				bits += 6;
-				if (bits >= 8) {
-					bits -= 8;
-					if (at < end) bytes[at++] = acc >> bits & 255;
+		return {
+			takes: (value) => {
+				let k = 0;
+				if (skip > 0) { k = Math.min(skip, value.length); skip -= k; }
+				for (; k < value.length; k++) {
+					const v = worth[value[k]];
+					if (v < 0) continue;
+					acc = (acc << 6 | v) & 0xffffff;
+					bits += 6;
+					if (bits >= 8) {
+						bits -= 8;
+						if (at < end) bytes[at++] = acc >> bits & 255;
+					}
 				}
-			}
-			come();
-		}
-		if (at !== end) throw new Error(name + ' came to an end too soon');
+			},
+			done: () => { if (at !== end) throw new Error(name + ' came to an end too soon'); },
+		};
 	}
+	// (what the browser has of them from the last time is asked after, whether it is still the same: pieces of two versions are no game)
+	async function fetched(name, i, bytes, go) {
+		const off = new AbortController();
+		let last = performance.now(), n = 0;
+		const dog = setInterval(() => { if (performance.now() - last > (n > 0 || go ? NO_MORE : NONE) * 1000) off.abort(); }, 1000);
+		try {
+			const it = await fetch(name, { signal: off.signal, cache: go ? 'reload' : 'no-cache' });
+			if (!it.ok || !it.body) throw new Error(name + ': ' + it.status);
+			const from = it.body.getReader(), to = reader(name, i, bytes);
+			for (;;) {
+				const { done, value } = await from.read();
+				if (done) break;
+				last = performance.now();
+				to.takes(value);
+				got(i, n += value.length);
+			}
+			to.done();
+		} finally {
+			clearInterval(dog);
+		}
+	}
+	function asked(name, i, bytes) {
+		return new Promise((well, badly) => {
+			const s = document.createElement('script');
+			s.onerror = () => badly(new Error(name + ' does not come'));
+			s.onload = () => {
+				s.remove();
+				const text = (window.GAME_PCK || {})[name];
+				if (!text) return badly(new Error(name + ' is not what it should be'));
+				delete window.GAME_PCK[name];
+				const to = reader('', i, bytes), some = 1 << 20, in_ = new TextEncoder();
+				to.takes(new Uint8Array("(window.GAME_PCK = window.GAME_PCK || {})[''] = '".length));
+				for (let k = 0; k < text.length; k += some) to.takes(in_.encode(text.slice(k, k + some)));
+				try { to.done(); } catch (e) { return badly(e); }
+				got(i, SENT[i]);
+				well();
+			};
+			s.src = name;
+			document.body.appendChild(s);
+		});
+	}
+	async function read(name, i, bytes) {
+		for (let go = 0; go < 3; go++) {
+			try {
+				return await (go === 1 ? asked(name, i, bytes) : fetched(name, i, bytes, go));
+			} catch (e) {
+				console.warn(name + ', ' + (go + 1) + ': ' + ((e && e.message) || e));
+				got(i, 0);
+				if (go === 2) throw e;
+				await wait(300);
+			}
+		}
+	}
+	// (and if it stands still, it says what for)
+	let stood = performance.now(), stood_at = -1;
+	const watch = setInterval(() => {
+		const n = engineHas + gameHas;
+		if (removed || lost || n >= all) { clearInterval(watch); $('slow').textContent = ''; return; }
+		if (n !== stood_at) { stood = performance.now(); stood_at = n; $('slow').textContent = ''; return; }
+		if (performance.now() - stood > 6000) {
+			const mb = (x) => Math.round(x / 1048576);
+			$('slow').textContent = 'Waiting for ' + (engineHas >= (sizes[exe + '.wasm'] || 1) && PIECES.length ? 'the game (' + mb(gameHas) + ' of ' + mb(all - (sizes[exe + '.wasm'] || 1)) + ' MB)' : 'the rest of it (' + mb(n) + ' of ' + mb(all) + ' MB)') + ' ... The connection, or an antivirus, holds it back.';
+		}
+	}, 1000);
 
 	async function begin() {
 		const up = engine.init(exe);
-		let bytes = null;
+		let bytes = null, why = null;
 		if (PIECES.length) {
 			bytes = new Uint8Array(SIZE);
 			try {
@@ -272,11 +339,17 @@ document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
 			} catch (e) {
 				console.warn(e);
 				bytes = null;
+				why = e;
 			}
 		}
 		await up;
 		const pack = bytes ? 'index.pck' : GODOT_CONFIG.mainPack || exe + '.pck';
-		await engine.preloadFile(bytes ? bytes.buffer : pack, pack);
+		try {
+			await engine.preloadFile(bytes ? bytes.buffer : pack, pack);
+		} catch (e) {
+			// (some hosts have a whole one beside the pieces, and some have not)
+			throw why ? new Error('The game does not come through to this browser.\n' + why.message) : e;
+		}
 		bytes = null;
 		creep(0.86, 0.99, 5);
 		// (that has to be seen before the game has everything to itself for a while)
