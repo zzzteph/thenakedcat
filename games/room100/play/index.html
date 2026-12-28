@@ -51,6 +51,8 @@ body { background: #0b0807; color: #f3e6c8; overflow: hidden; touch-action: none
 #small { left: calc(var(--left) * var(--u)); right: calc(var(--left) * var(--u)); bottom: calc(44 * var(--u)); font: 400 max(10px, calc(25 * var(--u))) / 1.4 "Open Sans", "Segoe UI", Roboto, Arial, sans-serif; color: rgba(243, 230, 200, 0.6); }
 #notice { display: none; inset: 0; background: rgba(5, 3, 3, 0.9); padding: 0 12%; text-align: center; }
 #notice > div { position: absolute; left: 12%; right: 12%; top: 50%; transform: translateY(-50%); font: 700 calc(42 * var(--u)) / 1.4 "Typed", "Courier New", monospace; white-space: pre-line; }
+#facts { display: block; margin-top: calc(24 * var(--u)); font: 400 max(11px, calc(25 * var(--u))) / 1.4 "Open Sans", "Segoe UI", Roboto, Arial, sans-serif; opacity: 0.7; }
+#facts:empty { display: none; }
 #notice button { display: block; margin: calc(44 * var(--u)) auto 0; padding: calc(24 * var(--u)) calc(64 * var(--u)); min-height: 44px; font: 400 calc(48 * var(--u)) / 1.2 "Plate", "Arial Narrow", Impact, sans-serif; letter-spacing: 0.05em; color: #f3e6c8; background: #7d1d17; border: calc(3 * var(--u)) solid #b5483d; border-radius: 0; cursor: pointer; }
 #notice button:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { #dip { animation: none; } #said, #dark { transition: none; } }
@@ -69,7 +71,7 @@ body { background: #0b0807; color: #f3e6c8; overflow: hidden; touch-action: none
 	<div id="count" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 	<div id="said"></div>
 	<div id="small">For adults: blood, violence and flickering light. All of it is made up.<br>Mumbling: Piper, learnt from LibriTTS (H. Zen and others, CC BY 4.0), altered</div>
-	<div id="notice" role="alert"><div><span id="what"></span><button id="again" type="button">TRY AGAIN</button></div></div>
+	<div id="notice" role="alert"><div><span id="what"></span><span id="facts"></span><button id="again" type="button">TRY AGAIN</button></div></div>
 </div>
 <script>
 // (what draws can be taken away from a page that uses too much: the engine would only put up a box nobody sees)
@@ -80,10 +82,11 @@ document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
 }, true);
 </script>
 <script src="room/tally.js"></script>
+<script src="room/light.js"></script>
 <script src="index.js"></script>
 <script>
 (function () {
-	const PIECES = ["game_pck.js", "game_pck_2.js", "game_pck_3.js", "game_pck_4.js"], PIECE = 12582912, SIZE = 38998588, SENT = [16777278, 16777280, 16777280, 1666536]; // (tools/export_hall.sh)
+	const PIECES = ["game_pck.js", "game_pck_2.js", "game_pck_3.js", "game_pck_4.js"], PIECE = 12582912, SIZE = 41191992, SENT = [16777278, 16777280, 16777280, 4591072]; // (tools/export_hall.sh)
 	const SAYS = [
 		'Knock. Somebody always comes to the door.',
 		'Nobody in this house can kill you.',
@@ -174,34 +177,53 @@ document.getElementById('canvas').addEventListener('webglcontextlost', (e) => {
 		overlay.classList.remove('gone');
 	}
 	// Called by the game: its title is up; and it still has a lot to make ready. (A new game counts for itself: HallPause.)
-	window.onGameLoadingShown = fadeOut;
+	window.onGameLoadingShown = () => { if (window.sinewLight) sinewLight.book.at('in the game'); fadeOut(); };
 	window.onGameWarming = () => {
 		warming = true;
+		if (window.sinewLight) sinewLight.book.at('getting ready');
 		clearTimeout(fallback);
 		fallback = setTimeout(fadeOut, 60000);
 	};
 
 	let lost = false;
-	function tell(what) {
+	function tell(what, small) {
 		lost = true;
 		back();
 		$('what').textContent = what;
+		$('facts').textContent = small || '';
 		$('notice').style.display = 'block';
 	}
 	$('again').addEventListener('click', () => location.reload());
-	window.onGameLost = () => tell('The lights went out.\nThis device ran short of memory for a moment. Shut a few other pages, and come back in.');
+	window.onGameLost = () => {
+		const why = window.sinewLight ? sinewLight.book.out() : { away: false, says: '' };
+		tell(why.away
+			? 'The lights went out while you were away.\nThe browser takes the 3D from a page that is not looked at, and gives it to another.'
+			: 'The lights went out.\nThe browser has taken the 3D from this page: too little graphics memory, or something took it too long.', why.says);
+	};
 	function fail(err) {
 		console.error(err);
 		tell('The door will not open.\n' + ((err && err.message) ? err.message : String(err)));
 	}
 
-	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":38998588,"index.wasm":30990268},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":41191992,"index.wasm":30992087},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 	const sizes = GODOT_CONFIG.fileSizes || {};
 	const exe = GODOT_CONFIG.executable;
 	const all = (sizes[exe + '.wasm'] || 1) + SENT.reduce((a, b) => a + b, 0);
 	let engineHas = 0, gameHas = 0;
 	const come = () => { if (!lost) fill(0.86 * Math.min(1, (engineHas + gameHas) / all)); };
 	const engine = new Engine(Object.assign(GODOT_CONFIG, { onProgress: (n) => { engineHas = Math.max(engineHas, n); come(); } }));
+	// (it has it, but gives nothing just now: it will again, and then this goes on by itself)
+	if (window.sinewLight && sinewLight.now() === 'not now') {
+		const min = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+		sinewLight.comes({
+			says: (s) => tell(s > 0
+				? 'The lights are out.\nThe browser has turned 3D off for a moment: it was taken from this page twice in a row.\nIt comes back by itself: ' + min(s)
+					+ (sinewLight.reload() ? '\nQuicker: reload the page from the browser\'s own menu.' : '')
+				: 'The lights are still out.\nShut the browser altogether, not only this page, and open it again.', sinewLight.book.before),
+			back: () => location.reload(),
+		});
+		return;
+	}
 	const missing = Engine.getMissingFeatures({ threads: false });
 	if (missing.length !== 0) {
 		fail(new Error('This browser is missing features the game needs:\n' + missing.join('\n')));
