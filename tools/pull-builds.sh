@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-node tools/build.mjs --fetch --save-site --out "$tmp/site" > "$tmp/log" 2>&1 || { cat "$tmp/log"; exit 1; }
+node tools/build.mjs --fetch --save-site --as-released --out "$tmp/site" > "$tmp/log" 2>&1 || { cat "$tmp/log"; exit 1; }
 # "<slug>: web build <zip> (<tag>)" for each build that came from a release
 sed -n 's/^\([a-z0-9-]*\): web build \(.*\)$/\1 \2/p' "$tmp/log" | while read -r slug build; do
   if [ $# -gt 0 ] && ! printf '%s\n' "$@" | grep -qx "$slug"; then continue; fi

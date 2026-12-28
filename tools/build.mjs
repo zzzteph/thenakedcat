@@ -24,6 +24,7 @@ const args = process.argv.slice(2);
 const FETCH = args.includes('--fetch');
 const MIRROR = args.includes('--mirror');
 const SAVE_SITE = args.includes('--save-site'); // copy each repository's site/ into games/<slug>/site/
+const AS_RELEASED = args.includes('--as-released'); // leave web builds exactly as released (tools/pull-builds.sh)
 const OUT = path.resolve(ROOT, args.includes('--out') ? args[args.indexOf('--out') + 1] : '_site');
 const TMP = path.join(OUT, '.tmp');
 
@@ -360,7 +361,7 @@ function fetchGame(game) {
       if (FETCH && src) warn(`${game.slug}: playing at its old home, ${game.fallback_play}`);
     }
   }
-  if (info.play && info.play.startsWith('/games/')) info.play = freshPlay(game, info);
+  if (info.play && info.play.startsWith('/games/') && !AS_RELEASED) info.play = freshPlay(game, info);
   return info;
 }
 
@@ -386,6 +387,10 @@ function freshPlay(game, info) {
   walk(dir);
   const v = hash.digest('hex').slice(0, 10);
   let html = fs.readFileSync(page, 'utf8');
+  if (html.includes('thenakedcat.games: one version at a time')) {
+    warn(`${game.slug}: games/${game.slug}/play/index.html already has the version guard; it should be as released`);
+    return `/games/${game.slug}/play/`;
+  }
   html = html.replace(/"serviceWorker":"[^"]*"/g, '"serviceWorker":""');
   html = html.replace(/(<script\b[^>]*\bsrc=")(?![a-z]+:|\/\/)([^"?#]+)"/gi, `$1$2?v=${v}"`);
   const guard = `<script>/* thenakedcat.games: one version at a time */(function () {
