@@ -21,6 +21,8 @@
       "icon": "icon.png",
       "platforms": [
         "web",
+        "windows",
+        "linux",
         "android"
       ],
       "description": [
@@ -83,6 +85,8 @@
         "repo": "zzzteph/paper-dungeon",
         "web": "^room-100-web.*\\.zip$",
         "downloads": {
+          "windows": "^room-100-windows.*\\.zip$",
+          "linux": "^room-100-linux.*\\.zip$",
           "android": "^room-100-.*\\.apk$"
         }
       },
