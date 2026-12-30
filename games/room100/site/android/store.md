@@ -22,7 +22,7 @@ It is one `.apk`, to be downloaded and put on a phone (README, "Android"). Here 
 > • Thirty-two doors, and about seventy people behind them, each with a past with you
 > • People who see and hear for themselves, and take a raised gun the way people do
 > • Rooms you can take apart, down to the walls
-> • A bar, a supermarket, a police station, a hospital ward, a wood: nine big places behind nine of the doors
+> • A bar, a supermarket, a police station, a battlefield in the snow: a clinic and four big places out of eleven in every game
 > • Three endings, one sitting
 > • Thumbs, a gamepad, or a keyboard and a mouse
 > • Censorship in the menu, for whoever would rather not see the blood
